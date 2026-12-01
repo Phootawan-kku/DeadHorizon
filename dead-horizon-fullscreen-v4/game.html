@@ -256,6 +256,32 @@ body.touch-on #panel .rb:active{transform:translateY(1px);filter:brightness(.9)}
 body.touch-on #panel .rb.dis{background:linear-gradient(#3a3733,#27241f);border-color:#1d1c19;color:#9a9285;box-shadow:none}
 body.touch-on #panel .tsempty{margin:24px 8px;text-align:center;color:#8a8278;font-size:15px;line-height:1.6}
 @media (max-height:380px){body.touch-on #panel .tstabs button,body.touch-on #panel .tsclose{min-height:42px}body.touch-on #panel .tsfilters button{min-height:38px}body.touch-on #panel .rgrid{gap:8px}body.touch-on #panel .rcard{padding:8px;gap:6px}body.touch-on #panel .ricon{width:32px;height:32px}body.touch-on #panel .ricon.wp{width:56px;height:30px}body.touch-on #panel .rname{font-size:15px}body.touch-on #panel .chip{padding:3px 6px;font-size:12px}body.touch-on #panel .rb{min-height:44px;font-size:14px}body.touch-on #panel .btile{min-height:46px}body.touch-on #panel .tsact{min-height:48px}}
+
+/* ===== CHECKPOINT SELECTOR ===== */
+#cp-menu{position:absolute;inset:0;z-index:55;display:none;place-items:center;padding:10px;background:#000c;pointer-events:auto;overflow:auto}
+#cp-menu.on{display:grid;animation:dhFade .14s ease-out}
+#cp-menu .cp-card{width:min(700px,100%);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);display:flex;flex-direction:column;background:#0d1114f8;border:1px solid #394154;border-top:2px solid var(--accent,#e2b658);box-shadow:0 20px 60px #000d}
+#cp-menu .cp-haz{flex:none;height:14px;border-bottom:2px solid #050302;background:url(assets/ui/web/hazard.png) repeat-x 0 0/auto 14px,repeating-linear-gradient(-45deg,#e0a928 0 8px,#15100b 8px 16px)}
+#cp-menu h3{margin:14px 16px 2px;font-size:clamp(16px,2.4vw,21px);letter-spacing:.16em;color:#e2b658}
+#cp-menu .cp-sub{margin:0 16px 10px;color:#8d96a0;font-size:12px;line-height:1.55}
+#cp-menu .cp-list{flex:1 1 auto;padding:4px 12px 8px;display:grid;gap:8px;align-content:start;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+#cp-menu .cp-opt{display:grid;grid-template-columns:74px 1fr auto;gap:12px;align-items:center;min-height:64px;padding:8px 12px;text-align:left;font:inherit;color:#ece3d0;cursor:pointer;border:2px solid #3b3733;border-top-color:#7b766e;border-left-color:#5a554f;background:linear-gradient(#ffffff0d,#0000 40%,#0000004d),url(assets/ui/panel_card.png);background-size:auto,128px 128px;touch-action:manipulation}
+#cp-menu .cp-opt:hover,#cp-menu .cp-opt:focus-visible{border-color:#e2b658;outline:none;filter:brightness(1.14)}
+#cp-menu .cp-opt.new{border-color:#43603a;border-top-color:#8fb06a;border-left-color:#64853f}
+#cp-menu .cp-opt .wv{font-size:11px;letter-spacing:.2em;color:#9a9285}
+#cp-menu .cp-opt .wv b{display:block;font-size:30px;line-height:1;letter-spacing:0;color:#e2b658;text-shadow:0 2px 0 #000}
+#cp-menu .cp-opt .tx{display:block;min-width:0}
+#cp-menu .cp-opt .nm{display:block;font-weight:800;font-size:14px;letter-spacing:.1em}
+#cp-menu .cp-opt .nm em{margin-left:8px;padding:2px 6px;background:#7a1f17;color:#ffd9d2;font-style:normal;font-size:10px;letter-spacing:.14em;vertical-align:1px}
+#cp-menu .cp-opt .ds{display:block;margin-top:3px;color:#b9b09c;font-size:12px;line-height:1.4}
+#cp-menu .cp-opt .go{padding:9px 14px;background:linear-gradient(#3f7a3f,#235a2a);border:2px solid #1d1c19;color:#f3ffe8;font-style:normal;font-weight:800;font-size:13px;letter-spacing:.12em;white-space:nowrap}
+#cp-menu .cp-opt.lock{opacity:.5;border-style:dashed;cursor:default;filter:none}
+#cp-menu .cp-opt.lock .wv b{color:#7a7468}
+#cp-menu .cp-foot{flex:none;display:flex;justify-content:flex-end;padding:8px 12px 12px}
+#cp-menu .cp-back{min-height:46px;padding:0 24px;border:2px solid #3b3733;border-top-color:#7b766e;background:#161b1f;color:#ece3d0;font:inherit;font-weight:800;letter-spacing:.14em;cursor:pointer;touch-action:manipulation}
+#cp-menu .cp-back:hover,#cp-menu .cp-back:focus-visible{border-color:#e2b658;outline:none}
+@media (max-width:640px){#cp-menu .cp-opt{grid-template-columns:58px 1fr;min-height:68px}#cp-menu .cp-opt .go{grid-column:1/3;text-align:center}#cp-menu .cp-opt.lock{grid-template-columns:58px 1fr}}
+@media (max-height:440px){#cp-menu .cp-sub{display:none}#cp-menu h3{margin-bottom:8px}#cp-menu .cp-opt{min-height:54px;padding:6px 10px}#cp-menu .cp-opt .wv b{font-size:24px}#cp-menu .cp-foot{padding:6px 12px 8px}#cp-menu .cp-back{min-height:44px}}
 </style></head><body>
 <div id="game-shell" aria-label="Dead Horizon game">
   <div id="game-stage">
@@ -422,8 +448,28 @@ function shoot(){
  PA.fireFX(kind,(sk&&sk.snd)?Object.assign({},rc,{snd:sk.snd}):rc,mz);if(sk)castFX(sk,mz);
 }
 
-function defaultMeta(){return {saveVersion:2,coins:0,ownedCos:['char_survivor','knife_m9_default'],equipped:{character:'char_survivor',weapon:null,effect:'fx_blood',weapons:{knife:'knife_m9_default'}},stats:{kills:0,waves:0,bestWave:0,bossKills:0,eliteKills:0,coinsEarned:0,damageDealt:0,damageTaken:0,playTime:0,runnerKills:0,meleeKills:0},ach:{},discovered:{normal:false,fast:false,tank:false,spitter:false,screamer:false,exploder:false,armored:false,crawler:false,leaper:false,brute:false,swarm:false,mutant:false,hunter:false,boss:false},weaponsOwned:[...STARTING_WEAPONS],hotbar:[...STARTING_WEAPONS],attachments:{},map:'town',dailyDay:'',dailyClaimed:false,prog:defaultProg()}}
-function normalizeMeta(raw){const d=defaultMeta();const x=raw&&typeof raw==='object'?raw:{};const migrated=Number(x.saveVersion||0)<2;const merged=Object.assign(d,x);merged.saveVersion=2;merged.stats=Object.assign(d.stats,x.stats||{});merged.ach=Object.assign({},x.ach||{});merged.discovered=Object.assign(d.discovered,x.discovered||{});merged.attachments=Object.assign({},x.attachments||{});merged.equipped=Object.assign(d.equipped,x.equipped||{});merged.equipped.weapons=Object.assign({},x.equipped?.weapons||{});for(const [slot,id] of Object.entries(merged.equipped.weapons)){if(!COS[id]||COS[id].cat!=='weapon'||!Array.isArray(x.ownedCos)||!x.ownedCos.includes(id))delete merged.equipped.weapons[slot];}merged.ownedCos=Array.isArray(x.ownedCos)?[...new Set(['char_survivor','knife_m9_default',...x.ownedCos.filter(id=>COS[id])])]:d.ownedCos;if(!merged.equipped.weapons.knife)merged.equipped.weapons.knife='knife_m9_default';merged.weaponsOwned=Array.isArray(x.weaponsOwned)?[...new Set(x.weaponsOwned.filter(id=>WP[id]))]:[...STARTING_WEAPONS];if(migrated){const oldWeapons=merged.weaponsOwned.filter(id=>!STARTING_WEAPONS.includes(id));merged.weaponsOwned=[...STARTING_WEAPONS];merged._migrationNotice=oldWeapons.length?'Previous V5 weapon ownership was reset to the intended starter loadout because V5 did not record how weapons were legitimately crafted. Other progression was preserved.':'';}if(!merged.ownedCos.includes(merged.equipped.character)||COS[merged.equipped.character]?.cat!=='character')merged.equipped.character='char_survivor';if(merged.equipped.effect&&(!merged.ownedCos.includes(merged.equipped.effect)||COS[merged.equipped.effect]?.cat!=='effect'))merged.equipped.effect=null;if(merged.equipped.weapon&&(!merged.ownedCos.includes(merged.equipped.weapon)||COS[merged.equipped.weapon]?.cat!=='weapon'))merged.equipped.weapon=null;if(!merged.weaponsOwned.length)merged.weaponsOwned=[...STARTING_WEAPONS];if(!MAPS[merged.map])merged.map='town';merged.prog=normalizeProg(x.prog,merged.stats);merged.hotbar=cleanHotbar(x.hotbar,merged.weaponsOwned);if(!merged.hotbar.length)merged.hotbar=merged.weaponsOwned.filter(id=>WP[id]).slice(0,HOTBAR_LIMIT);return merged}
+/* ===== CHECKPOINTS: a snapshot is saved when wave 10, 20, 30... begins (see saveCheckpoint). Stored in Meta.checkpoints[wave]. ===== */
+/* NOTE: loadMeta() runs very early (before WP, PERK_BY_ID and any later const exist), and loadMeta() swallows errors by returning a blank save.
+   So everything used while loading must be a hoisted function declaration with no dependency on later declarations (a TDZ error here would wipe saves). */
+function cpInvKeys(){return ['ammo','bandage','medkit','grenade','molotov','wood','stone','scrap','cloth','bone','meat','part','metal','electronics','fuel','chemicals']}
+function sanitizeCheckpoints(raw){
+ const out={};if(!raw||typeof raw!=='object')return out;
+ const num=v=>Number.isFinite(+v)&&+v>0?Math.min(1e9,Math.floor(+v)):0,ts=v=>Number.isFinite(+v)&&+v>0?Math.min(4e12,Math.floor(+v)):0,okKey=k=>/^[A-Za-z0-9_]{1,40}$/.test(k);   /* timestamps are ms since 1970 (~1.8e12): they need their own, higher cap */
+ for(const k of Object.keys(raw)){
+  const w=Number(k),c=raw[k];if(!Number.isInteger(w)||w<10||w%10||w>9990||!c||typeof c!=='object')continue;
+  const inv={};for(const key of cpInvKeys())inv[key]=num(c.inv&&c.inv[key]);
+  const mag={};if(c.mag&&typeof c.mag==='object')for(const id of Object.keys(c.mag))if(okKey(id))mag[id]=Math.min(999,num(c.mag[id]));
+  const perks={};if(c.perks&&typeof c.perks==='object')for(const id of Object.keys(c.perks))if(okKey(id)){const n=Math.min(99,num(c.perks[id]));if(n>0)perks[id]=n}
+  out[w]={wave:w,savedAt:ts(c.savedAt),t:num(c.t),kills:num(c.kills),eliteKills:num(c.eliteKills),bossKills:num(c.bossKills),items:num(c.items),perkQueue:Math.min(5,num(c.perkQueue)),wp:typeof c.wp==='string'?c.wp.slice(0,40):null,inv,mag,perks};
+ }
+ return out}
+/* run-time validation against the real weapon / perk tables (called when listing or applying a checkpoint, when those tables exist) */
+function cpClean(c){
+ const mag={},perks={};for(const id in c.mag)if(WP[id]&&!WP[id].melee)mag[id]=c.mag[id];
+ for(const id in c.perks){const pk=PERK_BY_ID[id];if(pk){const n=Math.min(pk.max||99,c.perks[id]);if(n>0)perks[id]=n}}
+ return Object.assign({},c,{mag,perks,wp:WP[c.wp]?c.wp:null})}
+function defaultMeta(){return {saveVersion:2,checkpoints:{},cpLast:0,coins:0,ownedCos:['char_survivor','knife_m9_default'],equipped:{character:'char_survivor',weapon:null,effect:'fx_blood',weapons:{knife:'knife_m9_default'}},stats:{kills:0,waves:0,bestWave:0,bossKills:0,eliteKills:0,coinsEarned:0,damageDealt:0,damageTaken:0,playTime:0,runnerKills:0,meleeKills:0},ach:{},discovered:{normal:false,fast:false,tank:false,spitter:false,screamer:false,exploder:false,armored:false,crawler:false,leaper:false,brute:false,swarm:false,mutant:false,hunter:false,boss:false},weaponsOwned:[...STARTING_WEAPONS],hotbar:[...STARTING_WEAPONS],attachments:{},map:'town',dailyDay:'',dailyClaimed:false,prog:defaultProg()}}
+function normalizeMeta(raw){const d=defaultMeta();const x=raw&&typeof raw==='object'?raw:{};const migrated=Number(x.saveVersion||0)<2;const merged=Object.assign(d,x);merged.saveVersion=2;merged.checkpoints=sanitizeCheckpoints(x.checkpoints);merged.cpLast=Number(x.cpLast)>0?Number(x.cpLast):0;merged.stats=Object.assign(d.stats,x.stats||{});merged.ach=Object.assign({},x.ach||{});merged.discovered=Object.assign(d.discovered,x.discovered||{});merged.attachments=Object.assign({},x.attachments||{});merged.equipped=Object.assign(d.equipped,x.equipped||{});merged.equipped.weapons=Object.assign({},x.equipped?.weapons||{});for(const [slot,id] of Object.entries(merged.equipped.weapons)){if(!COS[id]||COS[id].cat!=='weapon'||!Array.isArray(x.ownedCos)||!x.ownedCos.includes(id))delete merged.equipped.weapons[slot];}merged.ownedCos=Array.isArray(x.ownedCos)?[...new Set(['char_survivor','knife_m9_default',...x.ownedCos.filter(id=>COS[id])])]:d.ownedCos;if(!merged.equipped.weapons.knife)merged.equipped.weapons.knife='knife_m9_default';merged.weaponsOwned=Array.isArray(x.weaponsOwned)?[...new Set(x.weaponsOwned.filter(id=>WP[id]))]:[...STARTING_WEAPONS];if(migrated){const oldWeapons=merged.weaponsOwned.filter(id=>!STARTING_WEAPONS.includes(id));merged.weaponsOwned=[...STARTING_WEAPONS];merged._migrationNotice=oldWeapons.length?'Previous V5 weapon ownership was reset to the intended starter loadout because V5 did not record how weapons were legitimately crafted. Other progression was preserved.':'';}if(!merged.ownedCos.includes(merged.equipped.character)||COS[merged.equipped.character]?.cat!=='character')merged.equipped.character='char_survivor';if(merged.equipped.effect&&(!merged.ownedCos.includes(merged.equipped.effect)||COS[merged.equipped.effect]?.cat!=='effect'))merged.equipped.effect=null;if(merged.equipped.weapon&&(!merged.ownedCos.includes(merged.equipped.weapon)||COS[merged.equipped.weapon]?.cat!=='weapon'))merged.equipped.weapon=null;if(!merged.weaponsOwned.length)merged.weaponsOwned=[...STARTING_WEAPONS];if(!MAPS[merged.map])merged.map='town';merged.prog=normalizeProg(x.prog,merged.stats);merged.hotbar=cleanHotbar(x.hotbar,merged.weaponsOwned);if(!merged.hotbar.length)merged.hotbar=merged.weaponsOwned.filter(id=>WP[id]).slice(0,HOTBAR_LIMIT);return merged}
 function loadMeta(){try{const x=JSON.parse(localStorage.getItem('deadHorizonMetaV5'));const m=normalizeMeta(x);if(m._migrationNotice){migrationNotice=m._migrationNotice;delete m._migrationNotice;saveMetaObject(m);}else if(x&&typeof x==='object'&&!x.prog&&m.prog.xp>0){saveMetaObject(m)}return m}catch(e){return defaultMeta()}}
 function saveMetaObject(obj){try{localStorage.setItem('deadHorizonMetaV5',JSON.stringify(obj));}catch(e){}}
 function saveMeta(){saveMetaObject(Meta);PA.saved()}
@@ -592,7 +638,8 @@ function validateProgression(){const e=[],ks=new Set(MOD_KEYS),ids=new Set(),chk
  for(const n of TREE_NODES){if(ids.has(n.id))e.push('Duplicate id '+n.id);ids.add(n.id);chk(n.mods,'Talent '+n.id);if(!(n.max>=1)||!(n.tier>=1&&n.tier<=5))e.push('Talent '+n.id+' has invalid tier/max')}
  for(const p of PROG.perks){if(ids.has(p.id))e.push('Duplicate id '+p.id);ids.add(p.id);chk(p.mods,'Perk '+p.id);if(!(p.rarity>=0&&p.rarity<=3)||!(p.max>=1))e.push('Perk '+p.id+' has invalid rarity/max')}
  return e}
-function reset(){
+function reset(cp){
+ const useCp=!!(cp&&typeof cp==='object'&&cp.inv&&cp.wave>=10);   /* callers that pass nothing (or an event) get the normal wave-1 run */
  if(S)S.perks={};recalcMods();   /* last run's perks must not leak into this run's starting magazines */
  const p1=rnd(0,9),p2=rnd(0,9),p3=rnd(0,9);HT=[];
  for(let i=0;i<=WW/8+1;i++){let h=400+Math.sin(i*.02+p1)*30+Math.sin(i*.07+p2)*12+Math.sin(i*.19+p3)*3;const d=Math.abs(i*8-WW/2);if(d<200)h=h*(d/200)+(400+Math.sin(WW/16*.02+p1)*30)*(1-d/200);HT.push(h)}
@@ -601,9 +648,25 @@ function reset(){
  inv={ammo:72,bandage:2,medkit:0,grenade:1,molotov:0,wood:0,stone:0,scrap:0,cloth:0,bone:0,meat:0,part:0,metal:0,electronics:0,fuel:0,chemicals:0};Z=[];B=[];PK=[];PT=[];MS=[];DN=[];CS=[];BS=[];FX.sh=0;FX.fl=0;hpS=100;BN=0;deco=[];for(let x=200;x<WW-100;x+=ri(150,330))deco.push({x,k:ri(0,11),s:ri(0,99)});
  S={state:'play',t:0,kills:0,items:0,wave:0,left:0,alive:0,sp:0,inter:3,eliteKills:0,bossKills:0,event:null,eventT:0,fight:true,map:Meta.map,perks:{},perkQueue:0,undyingUsed:0,xpGained:0};
  recalcMods();P.hp=P.max;hpS=P.hp;P.haste=0;LVUP.t=0;
- PA.reset();startWave();renderPanel();if(progNotice){msg(progNotice,'#8fd3ff');progNotice=''}if(migrationNotice){msg(migrationNotice,'#ffd166');migrationNotice=''}
+ if(useCp)applyCheckpoint(cp);
+ PA.reset();startWave();if(useCp){S.sp=5;msg('CHECKPOINT — WAVE '+cp.wave,'#8fd36a')}renderPanel();if(progNotice){msg(progNotice,'#8fd3ff');progNotice=''}if(migrationNotice){msg(migrationNotice,'#ffd166');migrationNotice=''}
 }
-function startWave(){S.wave++;BN=2.4;AU.play('wave');S.left=waveCount(S.wave);S.alive=0;S.sp=0;S.inter=0;S.fight=true;S.event=null; if(S.wave%10===0)msg('BOSS WAVE — '+S.wave,'#ff6b4a'); else if(Math.random()<.16)triggerEvent();}
+function startWave(){S.wave++;BN=2.4;AU.play('wave');S.left=waveCount(S.wave);S.alive=0;S.sp=0;S.inter=0;S.fight=true;S.event=null; if(S.wave%10===0){msg('BOSS WAVE — '+S.wave,'#ff6b4a');if(S.restoredFrom!==S.wave)saveCheckpoint()} else if(Math.random()<.16)triggerEvent();}
+/* Snapshot at the START of wave N (N = 10, 20, 30...): supplies, ammo, perks, weapon in hand and run stats. Latest save per wave wins. */
+function saveCheckpoint(){
+ const w=S.wave;if(!(w>=10)||w%10)return null;
+ const cp={wave:w,savedAt:Date.now(),t:Math.round(S.t||0),kills:S.kills|0,eliteKills:S.eliteKills|0,bossKills:S.bossKills|0,items:S.items|0,perkQueue:S.perkQueue|0,wp:P.wp,inv:Object.assign({},inv),mag:Object.assign({},P.mag),perks:Object.assign({},S.perks)};
+ Meta.checkpoints=Meta.checkpoints||{};const isNew=!Meta.checkpoints[w];Meta.checkpoints[w]=sanitizeCheckpoints({[w]:cp})[w];saveMeta();
+ setTimeout(()=>msg(isNew?'CHECKPOINT SAVED — WAVE '+w:'CHECKPOINT UPDATED — WAVE '+w,'#8fd36a'),700);return Meta.checkpoints[w]}
+function cpList(){return Object.values(Meta.checkpoints||{}).filter(c=>c&&c.wave>=10).map(cpClean).sort((a,b)=>a.wave-b.wave)}
+function applyCheckpoint(cp){
+ S.perks=Object.assign({},cp.perks);S.perkQueue=cp.perkQueue||0;S.kills=cp.kills||0;S.eliteKills=cp.eliteKills||0;S.bossKills=cp.bossKills||0;S.items=cp.items||0;S.t=cp.t||0;
+ S.wave=cp.wave-1;S.restoredFrom=cp.wave;                     /* startWave() then makes it wave N without re-saving */
+ for(const k of cpInvKeys())if(k in inv)inv[k]=cp.inv[k]||0;
+ recalcMods();P.hp=P.max;hpS=P.hp;                              /* perks may change max HP / mag size; a checkpoint heals you */
+ for(const id in P.mag){const cap=magCapacity(id);P.mag[id]=id in cp.mag?Math.min(cap,cp.mag[id]):cap}
+ if(cp.wp&&getHotbarWeapons().includes(cp.wp))P.wp=cp.wp}
+
 /* ===== WAND SKILLS: the Magic Wand has two elements (FIRE / ICE). Q cycles them. Each cast is a projectile that ERUPTS into the baked burst animation
    (assets/effects/wand_{fire,ice}_burst.png, see tools/bake_wand_fx.py) when it hits an enemy or the ground.
    FIRE: area damage + stacking burn (ignores armor). ICE: area damage + chill (slow); a 2nd hit freezes the enemy solid; frozen enemies take +25% damage,
@@ -1148,7 +1211,7 @@ function hud(){
  if(LVUP.t>0){g.globalAlpha=Math.max(0,Math.min(1,LVUP.t*1.5,(2.6-LVUP.t)*4));g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#000000d0';g.font='bold 28px ui-monospace,Menlo,Consolas,monospace';g.textAlign='center';g.strokeText('LEVEL UP!',W/2,238);tx('LEVEL UP!',W/2,238,UIC.amber,28,'center');g.font='bold 12px ui-monospace,Menlo,Consolas,monospace';g.lineWidth=4;g.strokeText('LEVEL '+LVUP.lv+'  ·  +'+LVUP.n+' TALENT POINT'+(LVUP.n>1?'S':'')+'  [K]',W/2,272);tx('LEVEL '+LVUP.lv+'  ·  +'+LVUP.n+' TALENT POINT'+(LVUP.n>1?'S':'')+'  [K]',W/2,272,UIC.ink,12,'center');g.globalAlpha=1}
  g.textAlign='left';
  UX.drawEdgeArrows();UX.drawReticle();
- if(S.state==='dead')overlay('YOU DIED',['Wave Reached: '+S.wave,'Zombies Killed: '+S.kills,'Time Survived: '+fmt(S.t),'Items Collected: '+S.items,'XP Earned: '+(S.xpGained||0)+'  (Level '+PLV.level+')'],[['Restart (R)',()=>reset()],['Main Menu',()=>{S={state:'menu'}}]]);
+ if(S.state==='dead')overlay('YOU DIED',['Wave Reached: '+S.wave,'Zombies Killed: '+S.kills,'Time Survived: '+fmt(S.t),'Items Collected: '+S.items,'XP Earned: '+(S.xpGained||0)+'  (Level '+PLV.level+')'],[['Restart (R)',()=>reset()]].concat(cpList().length?[['Checkpoints',()=>openCpMenu('dead',false)]]:[],[['Main Menu',()=>{S={state:'menu'}}]]));
 }
 const fmt=t=>[t/3600,t/60%60,t%60].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
 let BTN=[];
@@ -1171,7 +1234,46 @@ const TITLE={w:1024,h:765,btn:[312,550,402,152],lamp:[672,533],amber:[292,575]};
 const TITLE_ART=ART_ROOT+'ui/title_screen.png';
 const TITLE_EMBERS=Array.from({length:40},()=>({x:Math.random()*960,y:Math.random()*540,vy:10+Math.random()*26,s:Math.random()<.3?2:1,ph:Math.random()*6.28,sp:.8+Math.random()*1.8,dx:(Math.random()-.5)*8}));
 let titleLast=0;
-function startFromTitle(){reset();GameState.isPlaying=true;requestGameFullscreen()}
+/* ===== START-POINT SELECTOR: Wave 1 (new run) + every saved checkpoint. Opened by Start (when a checkpoint exists) and from the game-over screen. ===== */
+let cpEl=null,cpOrigin='title',cpFs=false,cpOpenedAt=0;
+function cpAgo(ts){const m=Math.max(0,(Date.now()-ts)/60000);return !ts?'':m<1?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'}
+function cpDetail(c){
+ const pk=Object.values(c.perks||{}).reduce((a,b)=>a+b,0),i=c.inv||{},bits=[['Ammo',i.ammo],['Bandage',i.bandage],['Medkit',i.medkit],['Grenade',i.grenade]].filter(x=>x[1]>0).map(x=>x[0]+' '+x[1]);
+ const res=(i.scrap|0)+(i.metal|0)+(i.wood|0)+(i.stone|0)+(i.cloth|0)+(i.part|0)+(i.electronics|0)+(i.chemicals|0)+(i.fuel|0)+(i.bone|0);
+ return {a:[cpAgo(c.savedAt),(c.kills|0)+' kills',pk?pk+' perk'+(pk>1?'s':''):''].filter(Boolean).join(' · '),b:[WP[c.wp]?WP[c.wp].n:'',...bits,res?res+' materials':''].filter(Boolean).join(' · ')}}
+function renderCpMenu(){
+ const list=cpList(),top=list.length?list[list.length-1].wave:0,next=top+10;
+ const opt=(w,name,tag,a,b,cls)=>'<button type="button" class="cp-opt'+(cls?' '+cls:'')+'" data-w="'+w+'"><span class="wv">WAVE<b>'+(w||1)+'</b></span><span class="tx"><span class="nm">'+name+(tag?'<em>'+tag+'</em>':'')+'</span><span class="ds">'+a+'</span>'+(b?'<span class="ds">'+b+'</span>':'')+'</span><i class="go">START ▶</i></button>';
+ let h='<div class="cp-card"><div class="cp-haz"></div><h3>SELECT START POINT</h3><p class="cp-sub">A checkpoint is saved every 10 waves. Starting from one restores your supplies, perks and ammo as they were when that wave began.</p><div class="cp-list">';
+ h+=opt(0,'NEW RUN','','Start from wave 1 with the starter kit.','','');
+ for(const c of list){const d=cpDetail(c);h+=opt(c.wave,'CHECKPOINT','BOSS WAVE',d.a,d.b,c.wave===top?'new':'')}
+ h+='<div class="cp-opt lock"><span class="wv">WAVE<b>'+next+'</b></span><span class="tx"><span class="nm">LOCKED</span><span class="ds">Reach wave '+next+' to save the next checkpoint.</span></span></div>';
+ h+='</div><div class="cp-foot"><button type="button" class="cp-back" data-cp-back="1">BACK</button></div></div>';
+ cpEl.innerHTML=h}
+function ensureCpMenu(){
+ if(cpEl)return cpEl;
+ cpEl=document.createElement('div');cpEl.id='cp-menu';cpEl.setAttribute('role','dialog');cpEl.setAttribute('aria-modal','true');cpEl.setAttribute('aria-label','Select start point');
+ document.getElementById('game-ui').appendChild(cpEl);
+ cpEl.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(performance.now()-cpOpenedAt<450)return;      /* the tap that opened us would otherwise 'click' whatever option appeared under the finger */
+ if(b.dataset.cpBack){AU.play('ui_close');closeCpMenu();return}if(b.dataset.w!==undefined){AU.play('ui_ok');launchRun(+b.dataset.w)}});
+ cpEl.addEventListener('keydown',e=>{            /* menu keys never reach the game underneath */
+  if(e.key==='Escape'){e.preventDefault();closeCpMenu()}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'||e.key==='Tab'){const bs=[...cpEl.querySelectorAll('button')],i=bs.indexOf(document.activeElement),d=(e.key==='ArrowUp'||(e.key==='Tab'&&e.shiftKey))?-1:1;bs[(i+d+bs.length)%bs.length].focus();e.preventDefault()}
+  e.stopPropagation()});
+ return cpEl}
+function openCpMenu(origin,fs){
+ const el=ensureCpMenu();if(el.classList.contains('on'))return;
+ cpOrigin=origin||'title';cpFs=!!fs;cpOpenedAt=performance.now();renderCpMenu();el.classList.add('on');el.setAttribute('aria-hidden','false');AU.play('ui_open');
+ const want=el.querySelector('[data-w="'+(Meta.cpLast||0)+'"]')||el.querySelector('[data-w]');
+ /* deferred: the click that opened us also focuses the canvas AFTER our handler runs, which would steal focus (and Escape / arrows) back */
+ setTimeout(()=>{if(el.classList.contains('on'))(want||el).focus({preventScroll:true})},60)}
+function closeCpMenu(){if(!cpEl)return;cpEl.classList.remove('on');cpEl.setAttribute('aria-hidden','true');setTimeout(()=>cv.focus({preventScroll:true}),0)}
+function launchRun(w){
+ const cp=w?(Meta.checkpoints||{})[w]:null,fs=cpFs;
+ Meta.cpLast=cp?w:0;saveMetaObject(Meta);closeCpMenu();
+ reset(cp);GameState.isPlaying=true;GameState.isPaused=false;syncGameLayout();if(fs)requestGameFullscreen()}
+function startFromTitle(){if(cpList().length){openCpMenu('title',true);return}reset();GameState.isPlaying=true;requestGameFullscreen()}
 function drawTitleScreen(){
  const now=performance.now()/1000,dt=Math.min(.1,titleLast?now-titleLast:.016);titleLast=now;
  const fa=Math.min(1,(S.dd=(S.dd||0)+.04));
@@ -1203,6 +1305,7 @@ function drawTitleScreen(){
  else{g.globalCompositeOperation='lighter';g.strokeStyle=`rgba(255,200,90,${.05+.07*pulse})`;g.lineWidth=2;g.strokeRect(bx+1,by+1,bw-2,bh-2);g.globalCompositeOperation='source-over'}   /* faint idle pulse invites the click */
  g.restore();
  BTN.push({x:bx,y:by,w:bw,h:bh,f:startFromTitle});
+ {const cps=cpList();if(cps.length){g.save();g.globalAlpha=fa;px(W/2-210,H-30,420,20,'#05070ab8');tx('CHECKPOINTS  ·  WAVE '+cps.map(c=>c.wave).join('  ·  ')+'   (START TO CHOOSE)',W/2,H-26,UIC.amber,10,'center');g.restore()}}
  if(hov!==PA.hoverBtn){PA.hoverBtn=hov;if(hov>=0)AU.play('ui_hover')}
  UX.setCursor(hov>=0?'pointer':'default');
 }
@@ -2090,7 +2193,7 @@ function syncGameLayout(){const dpr=RS.scale;if(cv.width!==Math.round(W*dpr)||cv
 function setPaused(v){if(!GameState.isPlaying)return;const wasPaused=GameState.isPaused;GameState.isPaused=!!v;if(wasPaused&&!GameState.isPaused)UX.resume();if(GameState.isPaused){const pa=document.getElementById('pause-audio');if(pa)pa.innerHTML=audioSettingsHTML()+interfaceSettingsHTML();AU.play('ui_open')}pauseMenu.classList.toggle('on',GameState.isPaused);pauseMenu.setAttribute('aria-hidden',String(!GameState.isPaused));if(GameState.isPaused){if(document.pointerLockElement===cv)document.exitPointerLock?.();clearPointerInput();clearActionState()}}
 function enterFullscreen(){if(document.fullscreenElement===gameShell)return Promise.resolve(true);return gameShell.requestFullscreen?gameShell.requestFullscreen().then(()=>true).catch(()=>false):Promise.resolve(false)}
 function exitFullscreen(){return document.fullscreenElement?document.exitFullscreen().catch(()=>false):Promise.resolve(true)}
-function startGame(){if(S.state==='menu')reset();GameState.isPlaying=true;GameState.isPaused=false;syncGameLayout();setTimeout(()=>cv.focus({preventScroll:true}),0)}
+function startGame(){if(S.state==='menu'){if(cpList().length){openCpMenu('title',false);syncGameLayout();return}reset()}GameState.isPlaying=true;GameState.isPaused=false;syncGameLayout();setTimeout(()=>cv.focus({preventScroll:true}),0)}
 function finishGameMode(){if(GameState.perkOpen)closePerkDraft();if(GameState.metaOpen||metaMenu.classList.contains('on'))closeMeta(true);if(document.pointerLockElement===cv)document.exitPointerLock?.();GameState.isPlaying=false;GameState.isFullscreen=false;GameState.isPaused=false;pauseMenu.classList.remove('on');pauseMenu.setAttribute('aria-hidden','true');clearAllInput()}
 async function requestGameFullscreen(){const ok=await enterFullscreen();if(!ok)msg('Fullscreen unavailable — running in windowed game mode','#ffd166');return ok}
 exitFS.addEventListener('click',()=>{try{parent.postMessage({type:'DEAD_HORIZON_EXIT'},'*')}catch(e){};exitFullscreen()});
@@ -2153,7 +2256,7 @@ if(DEBUG_MODE){window.__DH={get PK(){return PK},get S(){return S},get P(){return
  own(id){unlockWeapon(id)},equip(id){return equipWeapon(id)},openMeta,renderMeta,GameState,setPaused,UX,UXS,get DN(){return DN}}}
 
 /* Touch controls bridge: touch.js (loaded after this script) can only reach what is published here. Presentation/input only. */
-window.DH_API={RS,bagOpen:bagSheetOpen,W,H,WP,ZT,keys,UX,AU,GameState,reserveOf,reload,gather,useHeal,cycleSkill,setPaused,get S(){return S},get P(){return P},get Z(){return Z},get cx(){return cx},get mouse(){return mouse},get inv(){return inv}};
+window.DH_API={RS,cp:{list:cpList,open:openCpMenu,save:saveCheckpoint,sanitize:sanitizeCheckpoints},bagOpen:bagSheetOpen,W,H,WP,ZT,keys,UX,AU,GameState,reserveOf,reload,gather,useHeal,cycleSkill,setPaused,get S(){return S},get P(){return P},get Z(){return Z},get cx(){return cx},get mouse(){return mouse},get inv(){return inv}};
 requestAnimationFrame(loop);
 })();
 </script><script src="touch.js"></script></body></html>
