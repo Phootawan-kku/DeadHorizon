@@ -17,3 +17,9 @@ blank save, so code used while loading must not depend on later declarations (se
 The selector ignores clicks for 450 ms after it opens so the tap that opened it can't also pick an option.
 
 Tests: `tests/t_checkpoint.py` (36 checks incl. phone taps, corrupted saves, reload persistence).
+
+## Existing players (saves from before checkpoints)
+A snapshot can only be saved while a run is being played, so old runs have none. Instead, every boss-wave checkpoint up to the player's
+`Meta.stats.bestWave` that does not exist yet is unlocked as a LEGACY checkpoint (`addLegacyCheckpoints`, runs in loadMeta): wave N start point with the
+plain starter supplies (72 ammo, 2 bandages, 1 grenade, no perks) - no free power. Their weapons / talents / cosmetics already persist in the save.
+A real checkpoint (saved by reaching that wave) always replaces the legacy one. Capped at 50 entries. Tests: `tests/t_checkpoint_legacy.py`.

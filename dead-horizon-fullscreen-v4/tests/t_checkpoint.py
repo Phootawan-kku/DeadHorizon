@@ -84,7 +84,7 @@ with sync_playwright() as p:
     kill_player(pg); pg.keyboard.press('KeyR'); pg.wait_for_timeout(600)
     check('R restarts from wave 1 as before', pg.evaluate("__DH.S.state")=='play' and pg.evaluate("__DH.S.wave")==1)
     # --- 7. corrupt / hand-edited save is sanitised
-    pg.evaluate("""()=>{const m=JSON.parse(localStorage.getItem('deadHorizonMetaV5'));m.checkpoints={'15':{wave:15,inv:{scrap:9}},'20':{wave:20,kills:-5,inv:{scrap:'9999999999999',evil:5},perks:{nope:3},mag:{ghost:4}},'abc':{wave:1},'30':null};localStorage.setItem('deadHorizonMetaV5',JSON.stringify(m))}""")
+    pg.evaluate("""()=>{const m=JSON.parse(localStorage.getItem('deadHorizonMetaV5'));m.stats=m.stats||{};m.stats.bestWave=0;m.checkpoints={'15':{wave:15,inv:{scrap:9}},'20':{wave:20,kills:-5,inv:{scrap:'9999999999999',evil:5},perks:{nope:3},mag:{ghost:4}},'abc':{wave:1},'30':null};localStorage.setItem('deadHorizonMetaV5',JSON.stringify(m))}""")
     pg.reload(); pg.wait_for_timeout(900)
     san = pg.evaluate("DH_API.cp.list()")
     check('invalid checkpoints dropped, only wave 20 survives', [c['wave'] for c in san]==[20], [c['wave'] for c in san])
