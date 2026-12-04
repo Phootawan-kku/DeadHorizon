@@ -1,0 +1,42 @@
+{
+ "note": "Wizard cosmetic. Same column layout as farmer_sheet.json but 96px frames. Built by tools/bake_wizard_sheet.py",
+ "frame": 96,
+ "rows": {
+  "east": 0,
+  "west": 1
+ },
+ "states": {
+  "idle": [
+   0,
+   4
+  ],
+  "run": [
+   4,
+   8
+  ],
+  "jump_start": [
+   12,
+   1
+  ],
+  "jump_up": [
+   13,
+   1
+  ],
+  "jump_apex": [
+   14,
+   1
+  ],
+  "fall": [
+   15,
+   1
+  ],
+  "land": [
+   16,
+   1
+  ],
+  "hurt": [
+   17,
+   1
+  ]
+ }
+}

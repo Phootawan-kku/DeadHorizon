@@ -323,8 +323,10 @@ const COS_TINT={
  gun_rusted:'#9a5837',gun_military:'#71876a',gun_toxic:'#72a84b',gun_carbon:'#424d5c',gun_gold:'#d9ae39',
  fx_blood:'#b52d35',fx_toxic:'#65c94c',fx_neon:'#58d9f0',fx_skull:'#b7a4ff'
 };
+/* Characters with their own art: 96px-frame sheet in the same column layout as farmer_sheet (idle 0-3, run 4-11, jump 12-15, land 16, hurt 17; row 0 = right, row 1 = left). */
+const COS_SHEET={char_wizard:{sheet:'assets/characters/wizard_sheet.png',frame:96,portrait:'assets/characters/wizard.png'}};
 const COS_DESC={
- char_survivor:'ชุดเอาตัวรอดมาตรฐานของผู้รอดชีวิต',char_military:'ชุดทหารโทนเขียวหม่น',char_wasteland:'เสื้อผ้าผ่านศึกพร้อมโทนสีน้ำตาล',char_tactical:'ชุดยุทธวิธีสีเข้ม',char_hazmat:'ชุดป้องกันสารปนเปื้อนสีเหลือง',char_shadow:'ชุดพรางเงาสีเข้ม',
+ char_survivor:'ชุดเอาตัวรอดมาตรฐานของผู้รอดชีวิต',char_military:'ชุดทหารโทนเขียวหม่น',char_wasteland:'เสื้อผ้าผ่านศึกพร้อมโทนสีน้ำตาล',char_tactical:'ชุดยุทธวิธีสีเข้ม',char_hazmat:'ชุดป้องกันสารปนเปื้อนสีเหลือง',char_shadow:'ชุดพรางเงาสีเข้ม',char_wizard:'พ่อมดชุดคลุมสีน้ำเงิน หมวกแหลมและเคราขาว พร้อมท่าเดินเฉพาะตัว',
  gun_rusted:'ผิวอาวุธเก่าสีน้ำตาลสนิม',gun_military:'ผิวอาวุธเขียวทหาร',gun_toxic:'ผิวอาวุธเขียวพิษ',gun_carbon:'ผิวคาร์บอนสีเทาเข้ม',gun_gold:'ผิวโลหะสีทอง',
  knife_m9_default:'มีดดาบปลายปืน M9 ใบมีดเหล็กมาตรฐาน — มีดคอมแบตเริ่มต้นของผู้เล่น (ใช้กับ Combat Knife)',knife_m9_tigertooth:'M9 Bayonet ลาย Tiger Tooth สีเขียวนีออน (ใช้กับ Combat Knife)',knife_m9_fade:'M9 Bayonet ลาย Fade ไล่สีม่วง ฟ้า และทอง (ใช้กับ Combat Knife)',knife_m9_gold:'M9 Bayonet ใบมีดทองคำ (ใช้กับ Combat Knife)',
  rifle_neon_circuit:'AK-47 ลายไซเบอร์พังก์ ลำตัวม่วงเข้มพร้อมเส้นวงจรนีออนสีฟ้า (ใช้กับ Assault Rifle)',rifle_royal_bengal:'AK-47 ผิวทองคำลายเสือเบงกอลสีดำ ด้ามไม้เข้ม (ใช้กับ Assault Rifle)',rifle_arctic_ghost:'AK-47 สีขาวน้ำแข็งเทาฟ้า พรางตัวในหิมะ (ใช้กับ Assault Rifle)',
@@ -392,7 +394,7 @@ const SKIN_DIR='assets/weapons/skins/';
 function skinImgArt(id,wp){const d=SKIN_DIR+id+'/';return{img:d+'body.png',icon:d+'icon.png',thumb:d+'thumb.png',defThumb:SKIN_DIR+wp+'_default_thumb.png'}}   /* single-sprite skin (no moving parts), e.g. the AK-47 line */
 function skinArt(id,layers,wp,rigExtra){const d=SKIN_DIR+id+'/',rig=Object.assign({},rigExtra);for(const l of layers)rig[l]=d+l+'.png';return{icon:d+'icon.png',thumb:d+'thumb.png',defThumb:SKIN_DIR+wp+'_default_thumb.png',rig}}
 const COS={
- char_survivor:{n:'Survivor',cat:'character',rarity:0,price:0},char_military:{n:'Military',cat:'character',rarity:1,price:400},char_wasteland:{n:'Wasteland',cat:'character',rarity:2,price:900},char_tactical:{n:'Tactical',cat:'character',rarity:2,price:1200},char_hazmat:{n:'Hazmat',cat:'character',rarity:3,price:1800},char_shadow:{n:'Shadow',cat:'character',rarity:4,price:4000},gun_rusted:{n:'Rusted Weapon',cat:'weapon',rarity:0,price:100},gun_military:{n:'Military Weapon',cat:'weapon',rarity:1,price:450},gun_toxic:{n:'Toxic Weapon',cat:'weapon',rarity:2,price:1000},gun_carbon:{n:'Carbon Weapon',cat:'weapon',rarity:3,price:2200},gun_gold:{n:'Gold Weapon',cat:'weapon',rarity:4,price:4200},
+ char_survivor:{n:'Survivor',cat:'character',rarity:0,price:0},char_military:{n:'Military',cat:'character',rarity:1,price:400},char_wasteland:{n:'Wasteland',cat:'character',rarity:2,price:900},char_tactical:{n:'Tactical',cat:'character',rarity:2,price:1200},char_hazmat:{n:'Hazmat',cat:'character',rarity:3,price:1800},char_shadow:{n:'Shadow',cat:'character',rarity:4,price:4000},char_wizard:{n:'Wizard',cat:'character',rarity:3,price:2500},gun_rusted:{n:'Rusted Weapon',cat:'weapon',rarity:0,price:100},gun_military:{n:'Military Weapon',cat:'weapon',rarity:1,price:450},gun_toxic:{n:'Toxic Weapon',cat:'weapon',rarity:2,price:1000},gun_carbon:{n:'Carbon Weapon',cat:'weapon',rarity:3,price:2200},gun_gold:{n:'Gold Weapon',cat:'weapon',rarity:4,price:4200},
  knife_m9_default:{n:'M9 Bayonet',cat:'weapon',wp:'knife',rarity:0,price:0,img:'assets/weapons/m9/default.png',thumb:'assets/weapons/m9/default_thumb.png'},knife_m9_tigertooth:{n:'M9 Bayonet | Tiger Tooth',cat:'weapon',wp:'knife',rarity:2,price:1500,img:'assets/weapons/m9/tigertooth.png',thumb:'assets/weapons/m9/tigertooth_thumb.png'},knife_m9_fade:{n:'M9 Bayonet | Fade',cat:'weapon',wp:'knife',rarity:3,price:3000,img:'assets/weapons/m9/fade.png',thumb:'assets/weapons/m9/fade_thumb.png'},knife_m9_gold:{n:'M9 Bayonet | Gold',cat:'weapon',wp:'knife',rarity:4,price:4800,img:'assets/weapons/m9/gold.png',thumb:'assets/weapons/m9/gold_thumb.png'},
  pistol_redline:{n:'Pistol | Redline',cat:'weapon',wp:'pistol',rarity:2,price:1500,...skinArt('pistol_redline',['body','mag','slide'],'pistol')},pistol_ct:{n:'Pistol | CT Tactical',cat:'weapon',wp:'pistol',rarity:3,price:2500,...skinArt('pistol_ct',['body','mag','slide'],'pistol')},
  rifle_arctic_ghost:{n:'AK-47 | Arctic Ghost',cat:'weapon',wp:'rifle',rarity:2,price:1500,...skinImgArt('rifle_arctic_ghost','rifle')},rifle_neon_circuit:{n:'AK-47 | Neon Circuit',cat:'weapon',wp:'rifle',rarity:3,price:3000,...skinImgArt('rifle_neon_circuit','rifle')},rifle_royal_bengal:{n:'AK-47 | Royal Bengal',cat:'weapon',wp:'rifle',rarity:4,price:4800,...skinImgArt('rifle_royal_bengal','rifle')},
@@ -1354,7 +1356,7 @@ function renderMeta(tab){metaTab=tab;metaCoins.textContent=Meta.coins.toLocaleSt
   if(!COS[selectedCosmeticId])selectedCosmeticId=Meta.equipped.character||'char_survivor';
   h=`<div class="cosmetic-layout"><div><div class="cosmetic-catalog">${Object.entries(COS).map(([id,c])=>{
    const own=Meta.ownedCos.includes(id),equipped=cosmeticIsEquipped(id),selected=id===selectedCosmeticId;
-   const iconPath=c.cat==='character'?'assets/characters/player.png':c.cat==='weapon'?(c.thumb||weaponArt(P?.wp)||WP[STARTING_WEAPONS[0]]?.image):'assets/effects/spark.png';
+   const iconPath=c.cat==='character'?(COS_SHEET[id]?COS_SHEET[id].portrait:'assets/characters/player.png'):c.cat==='weapon'?(c.thumb||weaponArt(P?.wp)||WP[STARTING_WEAPONS[0]]?.image):'assets/effects/spark.png';
    return `<button type="button" class="cosmetic-card ${selected?'selected':''}" data-selectcos="${id}"><div class="cos-thumb"><img src="${iconPath}" alt=""></div><h4 class="rare${c.rarity}">${c.n}</h4><small>${c.cat.toUpperCase()} · ${RARITY[c.rarity]}</small><div>${own?'<span class="owned">OWNED</span>':'🪙 '+c.price}</div>${equipped?'<span class="badge owned">✓ ใช้แล้ว</span>':''}</button>`;
   }).join('')}</div></div><section class="cosmetic-preview"><canvas id="cosmetic-preview-canvas" width="400" height="300" aria-label="Cosmetic sprite preview"></canvas><h3 id="cosmetic-preview-name"></h3><p id="cosmetic-preview-desc"></p><div class="cosmetic-status" id="cosmetic-preview-status"></div><div class="cosmetic-mode"><button type="button" data-cosmode="default" class="${cosmeticPreviewMode==='default'?'active':''}">DEFAULT</button><button type="button" data-cosmode="preview" class="${cosmeticPreviewMode==='preview'?'active':''}">PREVIEW</button></div><small id="cosmetic-target-label"></small><div class="meta-actions" id="cosmetic-preview-actions"></div></section></div>`;
  }
@@ -1370,7 +1372,9 @@ function renderMeta(tab){metaTab=tab;metaCoins.textContent=Meta.coins.toLocaleSt
  metaContent.innerHTML=h;
  if(tab==='shop')paintCosmeticPreview();
 }
-function paintCosmeticPreview(){
+let cosPreviewTimer=0;
+function paintCosmeticPreview(canvasOnly){      /* canvasOnly = animation tick: redraw the canvas but never rebuild the name / status / Buy-Equip buttons (a rebuilt button swallows clicks) */
+ clearTimeout(cosPreviewTimer);
  const canvas=document.getElementById('cosmetic-preview-canvas');if(!canvas)return;
  const id=selectedCosmeticId,c=COS[id];if(!c)return;
  const own=Meta.ownedCos.includes(id),equipped=cosmeticIsEquipped(id),showPreview=cosmeticPreviewMode==='preview';
@@ -1380,10 +1384,13 @@ function paintCosmeticPreview(){
  ctx.fillStyle='#202a31';ctx.fillRect(20,35,360,2);ctx.fillRect(20,260,360,2);
  const skin=showPreview?id:null;
  if(c.cat==='character'){
-  const im=ART.get('assets/characters/player.png');
-  if(im&&im.complete&&im.naturalWidth>0)previewDraw(ctx,'assets/characters/player.png',147,88,106,158,skin);
+  const cs=COS_SHEET[id],sim=cs&&showPreview?ART.get(cs.sheet):null,im=ART.get('assets/characters/player.png');
+  if(sim&&sim.complete&&sim.naturalWidth>0){          // own-art character: loop its walk cycle (run frames 4-11)
+   const fr=4+(Math.floor(performance.now()/85)%8),sz=cs.frame*2.3;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(sim,fr*cs.frame,0,cs.frame,cs.frame,Math.round(200-sz/2),Math.round(252-sz*94/96),sz,sz);ctx.restore();
+   if(GameState.metaOpen)cosPreviewTimer=setTimeout(()=>paintCosmeticPreview(true),85)}
+  else if(im&&im.complete&&im.naturalWidth>0)previewDraw(ctx,'assets/characters/player.png',147,88,106,158,skin);
   else {ctx.fillStyle='#8b9a88';ctx.fillRect(170,90,60,130);ctx.fillStyle='#c1b59b';ctx.fillRect(182,60,36,35)}
-  ctx.fillStyle='#9ca8bb';ctx.font='12px ui-monospace,monospace';ctx.fillText('CHARACTER / IDLE',18,22);
+  ctx.fillStyle='#9ca8bb';ctx.font='12px ui-monospace,monospace';ctx.fillText(COS_SHEET[id]&&showPreview?'CHARACTER / WALK':'CHARACTER / IDLE',18,22);
  }else if(c.cat==='weapon'){
   const wid=c.wp||P?.wp||STARTING_WEAPONS[0],w=WP[wid],path=w?.icon||w?.image;
   const im=path?ART.get(path):null;
@@ -1396,6 +1403,7 @@ function paintCosmeticPreview(){
   for(let i=0;i<7;i++){const size=18+(i%3)*10;previewDraw(ctx,path,200+Math.sin(i*2.2)*65-size/2,150+Math.cos(i*1.8)*45-size/2,size,size,skin)}
   ctx.fillStyle='#9ca8bb';ctx.font='12px ui-monospace,monospace';ctx.fillText('EFFECT / IMPACT',18,22);
  }
+ if(canvasOnly)return;
  document.getElementById('cosmetic-preview-name').textContent=c.n;
  document.getElementById('cosmetic-preview-desc').textContent=COS_DESC[id]||'รูปลักษณ์ตกแต่งเท่านั้น ไม่มีผลต่อค่าสถานะ';
  const status=document.getElementById('cosmetic-preview-status');
@@ -2037,10 +2045,12 @@ function drawPlayer(){
  g.translate(sx,Math.round(P.y+4));
  if(dead){const e=ease3(R.death);g.rotate(e*1.45*-dir);g.translate(0,e*2)}
  g.scale(R.sx,R.sy);
- const FSHEET=getCosmeticAsset(FARMER_SHEET,charCos),FR=FSHEET?farmerFrame(dir):-1;
+ const cs=COS_SHEET[charCos];let FSHEET=cs?getCosmeticAsset(cs.sheet,charCos):null,FS=cs?cs.frame:48;
+ if(!FSHEET){FSHEET=getCosmeticAsset(FARMER_SHEET,cs?null:charCos);FS=48}        // own sheet not loaded yet -> plain Survivor sheet
+ const FR=FSHEET?farmerFrame(dir):-1;P._fr=FR;
  if(FSHEET&&FR>=0){
-  // farmer sprite sheet: 48x48 frames, row 0 = facing right, row 1 = facing left; feet land on the ground line
-  g.drawImage(FSHEET,FR*48,dir<0?48:0,48,48,-30,-61.25,60,60);
+  // sprite sheet: square frames (48px Survivor / 96px Wizard), row 0 = facing right, row 1 = facing left; always drawn into the same 60x60 box so feet land on the ground line
+  g.drawImage(FSHEET,FR*FS,dir<0?FS:0,FS,FS,-30,-61.25,60,60);
  }else if(im){
   const K=1.25,hip=-22.5,leg=(half,lift,ang)=>{const pxv=half?4.5:-6.25;g.save();g.translate(pxv,hip-lift);g.rotate(ang);g.drawImage(im,half?16:0,30,16,16,(half?0:-20)-pxv,0,20,20);g.restore()};
   leg(0,R.liL,R.lL);leg(1,R.liR,R.lR);
