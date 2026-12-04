@@ -360,7 +360,7 @@
           password: password,
           options: {
             data: metadata,
-            emailRedirectTo: window.location.origin + window.location.pathname
+            emailRedirectTo: window.location.origin + '/email-confirmed.html'
           }
         }).then(function (result) {
           if (result.error) throw result.error;

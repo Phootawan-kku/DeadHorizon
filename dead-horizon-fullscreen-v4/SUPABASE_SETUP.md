@@ -14,11 +14,9 @@ game's save.
 In the shared Supabase project, open **Authentication → URL Configuration** and
 add this to **Redirect URLs**:
 
-`https://dead-horizon-tawny.vercel.app/**`
+`https://dead-horizon-tawny.vercel.app/email-confirmed.html`
 
-The app sends new-account confirmation emails back to the current Dead Horizon
-page. Keep Glyph's existing redirect URLs and Site URL as they are. Add a local
-development URL too if you use one.
+New-account confirmation emails open `https://dead-horizon-tawny.vercel.app/email-confirmed.html`, which checks the confirmation result and stores the verified Dead Horizon session. Keep Glyph's Site URL as it is; the game passes this page as its explicit email redirect. Add a localhost redirect URL separately if you test sign-up locally.
 
 ## Use it
 
