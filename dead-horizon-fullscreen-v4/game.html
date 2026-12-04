@@ -324,7 +324,7 @@ const COS_TINT={
  fx_blood:'#b52d35',fx_toxic:'#65c94c',fx_neon:'#58d9f0',fx_skull:'#b7a4ff'
 };
 /* Characters with their own art: 96px-frame sheet in the same column layout as farmer_sheet (idle 0-3, run 4-11, jump 12-15, land 16, hurt 17; row 0 = right, row 1 = left). */
-const COS_SHEET={char_wizard:{sheet:'assets/characters/wizard_sheet.png',frame:96,portrait:'assets/characters/wizard.png'}};
+const COS_SHEET={char_wizard:{sheet:'assets/characters/wizard_sheet.png',frame:96,portrait:'assets/characters/wizard.png',runRate:.5,previewMs:150}};   /* runRate = walk-cycle speed vs distance travelled (1 = Survivor), previewMs = shop preview ms per frame */
 const COS_DESC={
  char_survivor:'ชุดเอาตัวรอดมาตรฐานของผู้รอดชีวิต',char_military:'ชุดทหารโทนเขียวหม่น',char_wasteland:'เสื้อผ้าผ่านศึกพร้อมโทนสีน้ำตาล',char_tactical:'ชุดยุทธวิธีสีเข้ม',char_hazmat:'ชุดป้องกันสารปนเปื้อนสีเหลือง',char_shadow:'ชุดพรางเงาสีเข้ม',char_wizard:'พ่อมดชุดคลุมสีน้ำเงิน หมวกแหลมและเคราขาว พร้อมท่าเดินเฉพาะตัว',
  gun_rusted:'ผิวอาวุธเก่าสีน้ำตาลสนิม',gun_military:'ผิวอาวุธเขียวทหาร',gun_toxic:'ผิวอาวุธเขียวพิษ',gun_carbon:'ผิวคาร์บอนสีเทาเข้ม',gun_gold:'ผิวโลหะสีทอง',
@@ -1386,8 +1386,8 @@ function paintCosmeticPreview(canvasOnly){      /* canvasOnly = animation tick: 
  if(c.cat==='character'){
   const cs=COS_SHEET[id],sim=cs&&showPreview?ART.get(cs.sheet):null,im=ART.get('assets/characters/player.png');
   if(sim&&sim.complete&&sim.naturalWidth>0){          // own-art character: loop its walk cycle (run frames 4-11)
-   const fr=4+(Math.floor(performance.now()/85)%8),sz=cs.frame*2.3;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(sim,fr*cs.frame,0,cs.frame,cs.frame,Math.round(200-sz/2),Math.round(252-sz*94/96),sz,sz);ctx.restore();
-   if(GameState.metaOpen)cosPreviewTimer=setTimeout(()=>paintCosmeticPreview(true),85)}
+   const pms=cs.previewMs||85,fr=4+(Math.floor(performance.now()/pms)%8),sz=cs.frame*2.3;ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(sim,fr*cs.frame,0,cs.frame,cs.frame,Math.round(200-sz/2),Math.round(252-sz*94/96),sz,sz);ctx.restore();
+   if(GameState.metaOpen)cosPreviewTimer=setTimeout(()=>paintCosmeticPreview(true),Math.min(pms,85))}
   else if(im&&im.complete&&im.naturalWidth>0)previewDraw(ctx,'assets/characters/player.png',147,88,106,158,skin);
   else {ctx.fillStyle='#8b9a88';ctx.fillRect(170,90,60,130);ctx.fillStyle='#c1b59b';ctx.fillRect(182,60,36,35)}
   ctx.fillStyle='#9ca8bb';ctx.font='12px ui-monospace,monospace';ctx.fillText(COS_SHEET[id]&&showPreview?'CHARACTER / WALK':'CHARACTER / IDLE',18,22);
@@ -2032,10 +2032,10 @@ const PL_PATH='assets/characters/player.png';
 const FARMER_SHEET='assets/characters/farmer_sheet.png';
 const FARMER_STATES={idle:[0,4],run:[4,8],jump_start:[12,1],jump_up:[13,1],jump_apex:[14,1],fall:[15,1],land:[16,1],hurt:[17,1],death:[17,1]};
 /* Picks the sheet column for the current animation state. Idle cycles on time, run is driven by distance travelled. */
-function farmerFrame(dir){
+function farmerFrame(dir,rate=1){
  const st=PA.state,d=FARMER_STATES[st]||FARMER_STATES.idle;
  if(st==='idle')return d[0]+Math.floor(S.t*5)%d[1];
- if(st==='run'){let i=((Math.floor(PA.phase*8)%8)+8)%8;if(Math.sign(PA.spd)&&Math.sign(PA.spd)!==dir)i=(8-i)%8;return d[0]+i}
+ if(st==='run'){let i=((Math.floor(PA.phase*8*rate)%8)+8)%8;if(Math.sign(PA.spd)&&Math.sign(PA.spd)!==dir)i=(8-i)%8;return d[0]+i}
  return d[0];
 }
 function drawPlayer(){
@@ -2047,7 +2047,7 @@ function drawPlayer(){
  g.scale(R.sx,R.sy);
  const cs=COS_SHEET[charCos];let FSHEET=cs?getCosmeticAsset(cs.sheet,charCos):null,FS=cs?cs.frame:48;
  if(!FSHEET){FSHEET=getCosmeticAsset(FARMER_SHEET,cs?null:charCos);FS=48}        // own sheet not loaded yet -> plain Survivor sheet
- const FR=FSHEET?farmerFrame(dir):-1;P._fr=FR;
+ const FR=FSHEET?farmerFrame(dir,cs&&FS===cs.frame?(cs.runRate||1):1):-1;P._fr=FR;
  if(FSHEET&&FR>=0){
   // sprite sheet: square frames (48px Survivor / 96px Wizard), row 0 = facing right, row 1 = facing left; always drawn into the same 60x60 box so feet land on the ground line
   g.drawImage(FSHEET,FR*FS,dir<0?FS:0,FS,FS,-30,-61.25,60,60);
