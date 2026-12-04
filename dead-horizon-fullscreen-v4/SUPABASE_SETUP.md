@@ -1,0 +1,31 @@
+# Dead Horizon Auth and cloud saves
+
+Dead Horizon now uses the same Supabase project as Glyph. Players can sign in
+with the same email and password in both games. Each site has its own browser
+session, so players sign in separately on each site.
+
+The game keeps its own save in `public.dead_horizon_saves`; Glyph continues to
+use `public.player_saves`. Both rows are keyed to the same Supabase Auth user
+ID and protected by row-level security, so one game cannot overwrite the other
+game's save.
+
+## Dashboard setting required
+
+In the shared Supabase project, open **Authentication → URL Configuration** and
+add this to **Redirect URLs**:
+
+`https://dead-horizon-tawny.vercel.app/**`
+
+The app sends new-account confirmation emails back to the current Dead Horizon
+page. Keep Glyph's existing redirect URLs and Site URL as they are. Add a local
+development URL too if you use one.
+
+## Use it
+
+Open the playable game, choose **META**, then **ACCOUNT**. Sign in with the same
+account used in Glyph, or create an account. If this device has guest progress,
+you can import it when the account has no existing Dead Horizon cloud save.
+Cloud saves sync after changes; **SYNC NOW** is available in the Account panel.
+
+`config.js` contains only the project's publishable key. Do not put a Supabase
+secret or service-role key in the browser.
