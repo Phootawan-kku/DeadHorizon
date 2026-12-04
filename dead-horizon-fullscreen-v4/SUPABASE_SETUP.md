@@ -27,5 +27,7 @@ account used in Glyph, or create an account. If this device has guest progress,
 you can import it when the account has no existing Dead Horizon cloud save.
 Cloud saves sync after changes; **SYNC NOW** is available in the Account panel.
 
+The signed-in owner `icezacastergm@gmail.com` also sees an **ADMIN** tab in META, where they can grant 1–1,000,000 Horizon Coins to their own save.
+
 `config.js` contains only the project's publishable key. Do not put a Supabase
 secret or service-role key in the browser.

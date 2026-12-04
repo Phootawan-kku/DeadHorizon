@@ -1381,8 +1381,14 @@ metaMenu.addEventListener('keydown',e=>{   /* keep Tab focus inside the dialog s
  const card=metaMenu.querySelector('.meta-card'),first=f[0],last=f[f.length-1];
  if(e.shiftKey&&(document.activeElement===first||document.activeElement===card)){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}});
-function renderMeta(tab){metaTab=tab;metaCoins.textContent=Meta.coins.toLocaleString();const tabs=[['profile','PROFILE'],['talents','TALENTS'+(talentPoints()>0?' ('+talentPoints()+')':'')],['skills','SKILLS'],['perks','PERKS'],['armory','ARMORY'],['shop','COSMETICS'],['collection','COLLECTION'],['bestiary','BESTIARY'],['ach','ACHIEVEMENTS'],['maps','MAPS'],['daily','DAILY'],['settings','SETTINGS']];metaTabs.innerHTML=tabs.map(([id,n])=>`<button class="meta-tab ${id===tab?'active':''}" data-tab="${id}">${n}</button>`).join('');let h='';
- if(tab==='profile'){h=`<div class="meta-grid">${[['PLAYER LEVEL',PLV.level+(PLV.max?' (MAX)':'')],['XP',PLV.max?'MAX':PLV.into.toLocaleString()+' / '+PLV.need.toLocaleString()],['TALENT POINTS',talentPoints()],['TOTAL KILLS',Meta.stats.kills],['BEST WAVE',Meta.stats.bestWave],['BOSSES',Meta.stats.bossKills],['ELITES',Meta.stats.eliteKills],['COINS EARNED',Meta.stats.coinsEarned],['COSMETICS',Meta.ownedCos.length+'/'+Object.keys(COS).length],['PLAY TIME',fmt(Meta.stats.playTime)]].map(x=>`<div class="meta-item"><h4>${x[0]}</h4><div>${x[1]}</div></div>`).join('')}</div><div class="meta-actions"><button data-action="export">EXPORT SAVE</button><button data-action="import">IMPORT SAVE</button><button data-action="reset">RESET SAVE</button></div>`}
+const DEAD_HORIZON_ADMIN_EMAIL='icezacastergm@gmail.com';
+function isDeadHorizonAdmin(){const u=window.DeadHorizonAuth?.user?.();return !!u&&String(u.email||'').trim().toLowerCase()===DEAD_HORIZON_ADMIN_EMAIL}
+function renderMeta(tab){metaTab=tab;metaCoins.textContent=Meta.coins.toLocaleString();const tabs=[['profile','PROFILE'],['talents','TALENTS'+(talentPoints()>0?' ('+talentPoints()+')':'')],['skills','SKILLS'],['perks','PERKS'],['armory','ARMORY'],['shop','COSMETICS'],['collection','COLLECTION'],['bestiary','BESTIARY'],['ach','ACHIEVEMENTS'],['maps','MAPS'],['daily','DAILY'],['settings','SETTINGS']];if(isDeadHorizonAdmin())tabs.push(['admin','ADMIN']);metaTabs.innerHTML=tabs.map(([id,n])=>`<button class="meta-tab ${id===tab?'active':''}" data-tab="${id}">${n}</button>`).join('');let h='';
+ if(tab==='admin'){
+   if(!isDeadHorizonAdmin())h='<div class="meta-item"><h4>ACCESS DENIED</h4><p>Owner account required.</p></div>';
+   else h='<div class="meta-item"><h4>OWNER ADMIN</h4><p>Grant Horizon Coins to your Dead Horizon account.</p><label for="dh-admin-coin-amount">COINS TO ADD (1–1,000,000)</label><br><input id="dh-admin-coin-amount" type="number" min="1" max="1000000" step="1" value="1000" style="margin:8px 0;padding:10px;background:#07090e;color:#fff;border:1px solid #39465c;font:inherit;width:min(100%,360px)"><div class="meta-actions"><button type="button" data-action="admin-grant-coins">GRANT COINS</button></div></div>';
+  }
+  if(tab==='profile'){h=`<div class="meta-grid">${[['PLAYER LEVEL',PLV.level+(PLV.max?' (MAX)':'')],['XP',PLV.max?'MAX':PLV.into.toLocaleString()+' / '+PLV.need.toLocaleString()],['TALENT POINTS',talentPoints()],['TOTAL KILLS',Meta.stats.kills],['BEST WAVE',Meta.stats.bestWave],['BOSSES',Meta.stats.bossKills],['ELITES',Meta.stats.eliteKills],['COINS EARNED',Meta.stats.coinsEarned],['COSMETICS',Meta.ownedCos.length+'/'+Object.keys(COS).length],['PLAY TIME',fmt(Meta.stats.playTime)]].map(x=>`<div class="meta-item"><h4>${x[0]}</h4><div>${x[1]}</div></div>`).join('')}</div><div class="meta-actions"><button data-action="export">EXPORT SAVE</button><button data-action="import">IMPORT SAVE</button><button data-action="reset">RESET SAVE</button></div>`}
  if(tab==='armory')h=armoryHTML();
  if(tab==='shop'){
   if(!COS[selectedCosmeticId])selectedCosmeticId=Meta.equipped.character||'char_survivor';
@@ -1456,6 +1462,13 @@ metaContent.addEventListener('click',e=>{
  if(b.dataset.action==='import')return importSave();
  if(b.dataset.action==='reset')return resetSave();
  if(b.dataset.action==='claim'){if(claimDaily())renderMeta('daily');return}
+  if(b.dataset.action==='admin-grant-coins'){
+   if(!isDeadHorizonAdmin()){msg('OWNER ACCOUNT REQUIRED','#e0533d');renderMeta('profile');return}
+   const amount=Number(document.getElementById('dh-admin-coin-amount')?.value);
+   if(!Number.isSafeInteger(amount)||amount<1||amount>1000000){msg('ENTER A WHOLE NUMBER FROM 1 TO 1,000,000','#e0533d');return}
+   if(!Number.isSafeInteger(Meta.coins+amount)||!Number.isSafeInteger(Meta.stats.coinsEarned+amount)){msg('COIN TOTAL IS TOO LARGE','#e0533d');return}
+   Meta.coins+=amount;Meta.stats.coinsEarned+=amount;saveMeta();renderMeta('admin');msg('OWNER GRANT: +'+amount.toLocaleString()+' HORIZON COINS','#ffd166');return
+  }
  if(b.dataset.buy){
   const id=b.dataset.buy,c=COS[id];if(!c)return;
   if(Meta.ownedCos.includes(id)){cosmeticNotify('Cosmetic นี้ซื้อไปแล้ว',false);renderMeta('shop');return}
