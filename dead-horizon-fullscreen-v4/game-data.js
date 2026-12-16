@@ -6,8 +6,8 @@ window.DEAD_HORIZON_DATA = Object.freeze({
   version: 2,
   weapons: {
     knife:{image:'assets/weapons/knife.png',n:'Combat Knife',cat:'melee',rarity:0,melee:1,dmg:24,rate:.32,range:52,reload:.1,weight:1,passive:'fast melee',desc:'Fast close-range starter weapon.'},
-    bat:{image:'assets/weapons/bat.png',n:'Baseball Bat',cat:'melee',rarity:0,melee:1,dmg:38,rate:.58,range:62,reload:.1,weight:2,knock:360,passive:'heavy knockback',desc:'Heavy melee weapon with strong knockback.'},
-    axe:{image:'assets/weapons/axe.png',n:'Fire Axe',cat:'melee',rarity:1,melee:1,dmg:68,rate:.9,range:58,reload:.1,weight:3,knock:480,passive:'armor breaker',desc:'Slow but powerful melee weapon.'},
+    bat:{image:'assets/weapons/hires/bat.png',dims:[54,9],n:'Baseball Bat',cat:'melee',rarity:0,melee:1,dmg:38,rate:.58,range:62,reload:.1,weight:2,knock:360,passive:'heavy knockback',desc:'Heavy melee weapon with strong knockback.'},
+    axe:{image:'assets/weapons/hires/axe.png',dims:[50,27],n:'Fire Axe',cat:'melee',rarity:1,melee:1,dmg:68,rate:.9,range:58,reload:.1,weight:3,knock:480,passive:'armor breaker',desc:'Slow but powerful melee weapon.'},
     machete:{image:'assets/weapons/machete.png',n:'Machete',cat:'melee',rarity:1,melee:1,dmg:45,rate:.48,range:58,reload:.1,weight:2,knock:300,desc:'Fast slashing melee weapon.'},
     pistol:{image:'assets/weapons/pistol.png',icon:'assets/weapons/pistol_icon.png',n:'Pistol',cat:'pistol',rarity:0,dmg:16,rate:.28,mag:12,reload:1.1,spd:900,spread:.03,pel:1,life:.9,ammo:'ammo',desc:'Reliable starting sidearm.'},
     revolver:{image:'assets/weapons/revolver.png',n:'Revolver',cat:'pistol',rarity:1,dmg:38,rate:.65,mag:6,reload:1.45,spd:980,spread:.018,pel:1,life:1,ammo:'ammo',crit:.18,desc:'Slow, accurate and hard hitting.'},
