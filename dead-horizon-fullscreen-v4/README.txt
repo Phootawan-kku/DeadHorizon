@@ -300,9 +300,9 @@ Double Barrel art (V30)
 
 DRAGON BOSS (replaces the old "Abomination")
 - The wave-10 boss (data key `boss`) is now the Dragon: 160x124 on screen, 1400 HP, hitbox 100x96.
-- Art: assets/enemies/dragon_walk.png (16 walk frames from the supplied 4x4 sprite sheet) and dragon_attack.png (5 frames: ready, mouth opens, FIRE BREATH, closing, rest).
-  assets/enemies/hires/boss.png is the static sprite used for the corpse and the website bestiary.
-  Source art: assets/enemies/_dragon_walk_source.png. To rebuild the legacy attack sheet and then install the supplied walk sheet, run `python3 tools/bake_dragon.py` followed by `node tools/install_dragon_walk.js`.
+- Art: assets/enemies/dragon_walk_v2.png (16 walk frames) and dragon_attack_v2.png (16 frames: ready, FIRE BREATH, smoke, rest), both 4x4 sheets of 256px cells.
+  assets/enemies/hires/boss_v2.png is the static sprite used for the corpse and the website bestiary.
+  Source art: assets/enemies/_dragon_walk_source.png and _dragon_attack_source.png. Rebuild everything with `python3 tools/bake_dragon.py`.
 - Behaviour (game.html, dragonThink): walks in (frame follows distance travelled), stops ~60px away, and when the player is within
   150px starts a 1.04s fire-breath. The flame damages once per breath, only in front of the dragon, within 172px and when the player is not
   jumping clear (60px vertical tolerance). 1.1s pause between breaths. The wind-up (0.36s) can be dodged.

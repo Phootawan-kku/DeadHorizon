@@ -5,14 +5,14 @@
  "bodyWidth": 215,
  "flameReach": 128,
  "walk": {
-  "file": "dragon_walk.png",
+  "file": "dragon_walk_v2.png",
   "frameW": 256,
   "frames": 16,
   "columns": 4,
   "rows": 4
  },
  "attack": {
-  "file": "dragon_attack.png",
+  "file": "dragon_attack_v2.png",
   "frameW": 256,
   "frames": 16,
   "columns": 4,
