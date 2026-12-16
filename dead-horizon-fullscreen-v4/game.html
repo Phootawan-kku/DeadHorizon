@@ -2028,23 +2028,23 @@ function drawBlasts(){
 }
 /* ---------- Dragon boss: walk / idle / fire-breath (sheets baked by tools/bake_dragon.py, see assets/enemies/dragon_sheet.json) ----------
    Both sheets face RIGHT with the body centred in each cell and the feet on y=ground; the game mirrors them for facing left.
-   walk sheet  : cols 0-5 walk cycle, col 6 idle.   attack sheet: 0 ready, 1 mouth opens, 2 FIRE BREATH, 3 closing, 4 rest.
+   walk sheet  : 4x4 grid, all 16 supplied frames. Attack sheet: 0 ready, 1 mouth opens, 2 FIRE BREATH, 3 closing, 4 rest.
    Walk frame follows the distance travelled (no foot sliding); the attack frame follows z.atk (seconds since the attack began). */
 const DRAGON_WALK='assets/enemies/dragon_walk.png',DRAGON_ATK='assets/enemies/dragon_attack.png';
-const DRG={bodyW:210,ground:185,fh:191,ww:248,aw:490,stride:52,
+const DRG={bodyW:210,ground:245,fh:256,ww:256,aw:490,stride:52,
  seq:[.14,.22,.55,.18,.15],      /* seconds spent on each attack frame; the fire frame is index 2 */
  trigger:150,stop:60,vert:60,hit:172,cool:1.1};   /* start range, stand-off distance, vertical tolerance, flame damage reach, pause between breaths */
 DRG.fireAt=DRG.seq[0]+DRG.seq[1];DRG.fireEnd=DRG.fireAt+DRG.seq[2];DRG.total=DRG.seq.reduce((a,b)=>a+b,0);
 function dragonDraw(z,sx,bottom,dw,dh){
  const wk=ART.get(DRAGON_WALK),ak=ART.get(DRAGON_ATK);
  if(!wk||!wk.complete||wk.naturalWidth<=0||!ak||!ak.complete||ak.naturalWidth<=0)return false;
- const s=dw/DRG.bodyW,atk=z.atk>=0;let im=wk,cw=DRG.ww,col=6,left=z.x>P.x,sy=1;
+ const s=dw/DRG.bodyW,atk=z.atk>=0;let im=wk,cw=DRG.ww,col=0,row=0,left=z.x>P.x,sy=1;
  if(atk){im=ak;cw=DRG.aw;left=z.adir<0;col=DRG.seq.length-1;let acc=0;for(let i=0;i<DRG.seq.length;i++){acc+=DRG.seq[i];if(z.atk<acc){col=i;break}}}
- else if(z.moving){col=(Math.floor((left?-z.x:z.x)/DRG.stride*6)%6+6)%6}
+ else if(z.moving){const frame=(Math.floor((left?-z.x:z.x)/DRG.stride*16)%16+16)%16;col=frame%4;row=Math.floor(frame/4)}
  else sy=1+Math.sin(S.t*2.2+z.x*.01)*.012;   /* slow breathing while it stands still */
  g.save();g.translate(Math.round(sx),Math.round(bottom));if(left)g.scale(-1,1);g.scale(1,sy);
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
- g.drawImage(im,col*cw,0,cw,DRG.fh,-cw*s/2,-DRG.ground*s,cw*s,DRG.fh*s);g.restore();return true;
+ g.drawImage(im,col*cw,row*DRG.fh,cw,DRG.fh,-cw*s/2,-DRG.ground*s,cw*s,DRG.fh*s);g.restore();return true;
 }
 function enemyArt(z,sx,bottom,dw,dh){return z.t==='normal'?walkerDraw(z,sx,bottom,dw,dh):z.t==='fast'?runnerDraw(z,sx,bottom,dw,dh):z.t==='boss'?dragonDraw(z,sx,bottom,dw,dh):z.t==='exploder'?creepooDraw(z,sx,bottom,dw,dh):z.t==='spitter'?venomDraw(z,sx,bottom,dw,dh):z.t==='crawler'?crawlerDraw(z,sx,bottom,dw,dh):z.t==='tank'?tankDraw(z,sx,bottom,dw,dh):z.t==='armored'?armoredDraw(z,sx,bottom,dw,dh):z.t==='screamer'?screamerDraw(z,sx,bottom,dw,dh):false}
 function drawEnemy(z){
