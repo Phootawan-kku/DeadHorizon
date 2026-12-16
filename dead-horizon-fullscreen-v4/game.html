@@ -798,7 +798,7 @@ function dragonThink(z,d,dx,dt,move){
   const mx=z.x+dir*66,my=z.y-64;
   if(before<DRG.fireAt&&z.atk>=DRG.fireAt){FX.sh=Math.max(FX.sh,4);z.snd=0}
   if(z.atk>=DRG.fireAt&&z.atk<DRG.fireEnd){
-   for(let i=0;i<3;i++)FXP.emit(mx+dir*rnd(10,110),my+rnd(-14,14),dir*rnd(50,150),-rnd(5,60),rnd(.25,.5),i%2?3:2,['#ff6a1a','#ffb43b','#fff1b0'][i%3],-20,0);
+   for(let i=0;i<3;i++)FXP.emit(mx+dir*rnd(5,75),my+rnd(-14,14),dir*rnd(50,150),-rnd(5,60),rnd(.25,.5),i%2?3:2,['#ff6a1a','#ffb43b','#fff1b0'][i%3],-20,0);
    addLight(mx+dir*70,my,110,'#ff8a1e',.8,.12);
    z.snd=(z.snd||0)-dt;if(z.snd<=0){z.snd=.1;AU.play('shot_flame',{dx:z.x-P.x})}
    if(P.inv<=0&&S.state==='play'&&Math.sign(P.x-z.x)===dir&&ax<DRG.hit&&Math.abs(P.y-z.y)<DRG.vert){
@@ -2031,15 +2031,17 @@ function drawBlasts(){
    walk sheet  : 4x4 grid, all 16 supplied frames. Attack sheet: 0 ready, 1 mouth opens, 2 FIRE BREATH, 3 closing, 4 rest.
    Walk frame follows the distance travelled (no foot sliding); the attack frame follows z.atk (seconds since the attack began). */
 const DRAGON_WALK='assets/enemies/dragon_walk.png',DRAGON_ATK='assets/enemies/dragon_attack.png';
-const DRG={bodyW:210,ground:245,fh:256,ww:256,aw:490,stride:52,
- seq:[.14,.22,.55,.18,.15],      /* seconds spent on each attack frame; the fire frame is index 2 */
- trigger:150,stop:60,vert:60,hit:172,cool:1.1};   /* start range, stand-off distance, vertical tolerance, flame damage reach, pause between breaths */
-DRG.fireAt=DRG.seq[0]+DRG.seq[1];DRG.fireEnd=DRG.fireAt+DRG.seq[2];DRG.total=DRG.seq.reduce((a,b)=>a+b,0);
+const DRG={bodyW:215,ground:244,fh:256,ww:256,aw:256,stride:52,
+ /* attack sheet = 4x4 grid, 16 frames: 0-3 ready / mouth opens, 4-8 FIRE BREATH, 9-11 smoke + closing, 12-15 rest. Seconds spent on each frame: */
+ seq:[.09,.09,.1,.1, .07,.07,.08,.08,.09, .09,.09,.09, .06,.06,.06,.06],
+ fireF:[4,8],                    /* first / last fire frame (flame damage + particles only while these show) */
+ trigger:130,stop:55,vert:60,hit:135,cool:1.1};   /* start range, stand-off distance, vertical tolerance, flame damage reach, pause between breaths */
+DRG.fireAt=DRG.seq.slice(0,DRG.fireF[0]).reduce((a,b)=>a+b,0);DRG.fireEnd=DRG.seq.slice(0,DRG.fireF[1]+1).reduce((a,b)=>a+b,0);DRG.total=DRG.seq.reduce((a,b)=>a+b,0);
 function dragonDraw(z,sx,bottom,dw,dh){
  const wk=ART.get(DRAGON_WALK),ak=ART.get(DRAGON_ATK);
  if(!wk||!wk.complete||wk.naturalWidth<=0||!ak||!ak.complete||ak.naturalWidth<=0)return false;
  const s=dw/DRG.bodyW,atk=z.atk>=0;let im=wk,cw=DRG.ww,col=0,row=0,left=z.x>P.x,sy=1;
- if(atk){im=ak;cw=DRG.aw;left=z.adir<0;col=DRG.seq.length-1;let acc=0;for(let i=0;i<DRG.seq.length;i++){acc+=DRG.seq[i];if(z.atk<acc){col=i;break}}}
+ if(atk){im=ak;cw=DRG.aw;left=z.adir<0;let f=DRG.seq.length-1,acc=0;for(let i=0;i<DRG.seq.length;i++){acc+=DRG.seq[i];if(z.atk<acc){f=i;break}}col=f%4;row=Math.floor(f/4)}
  else if(z.moving){const frame=(Math.floor((left?-z.x:z.x)/DRG.stride*16)%16+16)%16;col=frame%4;row=Math.floor(frame/4)}
  else sy=1+Math.sin(S.t*2.2+z.x*.01)*.012;   /* slow breathing while it stands still */
  g.save();g.translate(Math.round(sx),Math.round(bottom));if(left)g.scale(-1,1);g.scale(1,sy);

@@ -1,9 +1,9 @@
 {
- "note": "Dragon boss. The supplied 4x4 walking sheet is mirrored to face RIGHT; the game mirrors it for facing left. Rebuild with tools/install_dragon_walk.js.",
- "groundY": 245,
+ "note": "Dragon boss. 4x4 walk and 4x4 attack sheets (256px cells) are mirrored to face RIGHT; the game mirrors them for facing left. Rebuild with tools/bake_dragon.py.",
+ "groundY": 244,
  "frameH": 256,
- "bodyWidth": 210,
- "flameReach": 237,
+ "bodyWidth": 215,
+ "flameReach": 128,
  "walk": {
   "file": "dragon_walk.png",
   "frameW": 256,
@@ -13,16 +13,20 @@
  },
  "attack": {
   "file": "dragon_attack.png",
-  "frameW": 490,
-  "frames": 5,
+  "frameW": 256,
+  "frames": 16,
+  "columns": 4,
+  "rows": 4,
   "sequence": [
-   "ready",
-   "mouth open",
-   "fire breath",
-   "closing",
-   "rest"
+   "ready x4",
+   "fire breath x5 (frames 4-8)",
+   "smoke / closing x3",
+   "rest x4"
   ],
-  "fireFrame": 2
+  "fireFrames": [
+   4,
+   8
+  ]
  },
  "ingame": {
   "width": 160,
