@@ -692,7 +692,7 @@ function reset(cp){
  if(useCp)applyCheckpoint(cp);
  PA.reset();startWave();if(useCp){S.sp=5;msg('CHECKPOINT — WAVE '+cp.wave,'#8fd36a')}renderPanel();if(progNotice){msg(progNotice,'#8fd3ff');progNotice=''}if(migrationNotice){msg(migrationNotice,'#ffd166');migrationNotice=''}
 }
-function startWave(){S.wave++;BN=2.4;AU.play('wave');S.left=waveCount(S.wave);S.alive=0;S.sp=0;S.inter=0;S.fight=true;S.event=null; if(S.wave%10===0){msg('BOSS WAVE — '+S.wave,'#ff6b4a');if(S.restoredFrom!==S.wave)saveCheckpoint()} else if(Math.random()<.16)triggerEvent();}
+function startWave(){S.wave++;BN=2.4;AU.play('wave');S.left=waveCount(S.wave);S.alive=0;S.sp=0;S.inter=0;S.fight=true;S.event=null; S.bossSpawned=false;if(S.wave%10===0){msg('BOSS WAVE — '+S.wave,'#ff6b4a');if(S.restoredFrom!==S.wave)saveCheckpoint()} else if(S.wave%10===5)msg('BOSS WAVE — ORC KING','#8fd36a'); else if(Math.random()<.16)triggerEvent();}
 /* Snapshot at the START of wave N (N = 10, 20, 30...): supplies, ammo, perks, weapon in hand and run stats. Latest save per wave wins. */
 function saveCheckpoint(){
  const w=S.wave;if(!(w>=10)||w%10)return null;
@@ -777,7 +777,7 @@ function spawnEnemyLoot(z){
  if(DEBUG_MODE)console.info('[LOOT]',z.t,'death processed once','drops:',spawned.map(p=>p.id+' x'+p.n).join(', ')||'none','pickupCount:',spawned.length);
  return spawned;
 }
-function kill(z){if(!z||z.dead)return;z.dead=1;PA.onKill(z);if(z.hp<=0)UX.onKill();S.alive=Math.max(0,S.alive-1);S.kills++;Meta.stats.kills++;if(z.t==='fast')Meta.stats.runnerKills++;if(WP[P.wp]?.melee&&!z.burn)Meta.stats.meleeKills++;if(z.elite)Meta.stats.eliteKills++;if(z.t==='boss')Meta.stats.bossKills++;Meta.stats[z.t+'Kills']=(Meta.stats[z.t+'Kills']||0)+1;awardCoins(stochRound((z.t==='boss'?250:z.elite?35:3)*(1+MOD.coin)),z.t==='boss'?'BOSS':z.elite?'ELITE':'KILL');onKillProg(z);if(!z.boom){const cp=z.t==='exploder';if(!cp){if(BS.length>=250)BS.shift();BS.push({x:z.x,w:rnd(14,30)})}for(let i=0;i<12;i++)PT.push({x:z.x,y:z.y-z.h/2,vx:rnd(-140,140),vy:rnd(-220,-20),l:.7,c:cp?'#3fbf2a':'#7a1414'})}spawnEnemyLoot(z);if(z.t==='boss')msg('BOSS DEFEATED — CRAFTING REMAINS THE WEAPON UNLOCK PATH','#ffd166');const achievementChanged=checkAchievements();if(z.t==='boss'||z.elite||achievementChanged)saveMeta()}
+function kill(z){if(!z||z.dead)return;z.dead=1;PA.onKill(z);if(z.hp<=0)UX.onKill();S.alive=Math.max(0,S.alive-1);S.kills++;Meta.stats.kills++;if(z.t==='fast')Meta.stats.runnerKills++;if(WP[P.wp]?.melee&&!z.burn)Meta.stats.meleeKills++;if(z.elite)Meta.stats.eliteKills++;if(z.t==='orcking')Meta.stats.bossKills++;Meta.stats[z.t+'Kills']=(Meta.stats[z.t+'Kills']||0)+1;awardCoins(stochRound((ZT[z.t].boss?250:z.elite?35:3)*(1+MOD.coin)),ZT[z.t].boss?'BOSS':z.elite?'ELITE':'KILL');onKillProg(z);if(!z.boom){const cp=z.t==='exploder';if(!cp){if(BS.length>=250)BS.shift();BS.push({x:z.x,w:rnd(14,30)})}for(let i=0;i<12;i++)PT.push({x:z.x,y:z.y-z.h/2,vx:rnd(-140,140),vy:rnd(-220,-20),l:.7,c:cp?'#3fbf2a':'#7a1414'})}spawnEnemyLoot(z);if(ZT[z.t].boss)msg('BOSS DEFEATED — CRAFTING REMAINS THE WEAPON UNLOCK PATH','#ffd166');const achievementChanged=checkAchievements();if(ZT[z.t].boss||z.elite||achievementChanged)saveMeta()}
 function useHeal(){if(P.hp>=P.max){AU.play('ui_fail');msg('HEALTH ALREADY FULL','#8a94a8');return}
  const free=MOD.freeHeal>0&&Math.random()<MOD.freeHeal,hm=1+MOD.heal;if(inv.bandage>0){if(!free)inv.bandage--;P.hp=Math.min(P.max,P.hp+35*hm)}else if(inv.meat>0){if(!free)inv.meat--;P.hp=Math.min(P.max,P.hp+12*hm)}else{AU.play('ui_fail');msg('NO HEALING ITEMS','#e0533d');return}
  addSkillXp('medicine',12);AU.play('heal');PA.healT=.5;FXE.heal(P.x,P.y);renderPanel()}
@@ -787,7 +787,7 @@ function chooseEnemy(){const w=S.wave,r=Math.random();if(w<5)return r<.75?'norma
  if(w<20)return r<.4?'normal':r<.6?'fast':r<.72?'spitter':r<.82?'exploder':r<.9?'armored':r<.95?'leaper':'hunter';
  if(w<30)return r<.3?'normal':r<.5?'fast':r<.62?'spitter':r<.72?'exploder':r<.82?'armored':r<.88?'crawler':r<.93?'brute':r<.97?'mutant':'hunter';
  return r<.16?'normal':r<.28?'fast':r<.42?'spitter':r<.52?'exploder':r<.63?'armored':r<.72?'leaper':r<.82?'brute':r<.91?'mutant':r<.97?'hunter':'swarm'}
-function spawnZ(){const w=S.wave;let t=(w%10===0&&S.left===waveCount(w))?'boss':chooseEnemy();const d=ZT[t],side=Math.random()<.5?-1:1;let x=P.x+side*rnd(560,760);x=Math.max(20,Math.min(WW-20,x));let elite=t!=='boss'&&w>=15&&Math.random()<Math.min(.1,.02+w*.002);let mod=elite?ELITE_MODS[ri(0,ELITE_MODS.length-1)]:null;let scale=hpScale(w)*(elite?1.45:1);let z={x,y:gyAt(x),vy:0,t,hp:d.hp*scale,max:d.hp*scale,sp:d.sp*spScale(w)*rnd(.9,1.1),dmg:d.dmg*dmgScale(w),w:d.w,h:d.h,cd:0,fl:0,ph:rnd(0,6),elite,mod:mod?.[1],modName:mod?.[0],armor:d.armor||0,maxArmor:d.armor||0};if(mod?.[1]==='speed')z.sp*=mod[2];if(mod?.[1]==='armor'){z.armor+=mod[2];z.maxArmor=z.armor}if(mod?.[1]==='rage')z.dmg*=mod[2];if(t==='boss'){z.hp*=1+Math.floor(w/10)*.2;z.max=z.hp;z.sp*=1.1;S.bossSpawned=true;AU.play('boss_roar',{vol:.9})}Z.push(z);discover(t);S.left--;S.alive++;}
+function spawnZ(){const w=S.wave;let t=(w%5===0&&!S.bossSpawned)?(w%10===0?'boss':'orcking'):chooseEnemy();const d=ZT[t],side=Math.random()<.5?-1:1;let x=P.x+side*rnd(560,760);x=Math.max(20,Math.min(WW-20,x));let elite=!d.boss&&w>=15&&Math.random()<Math.min(.1,.02+w*.002);let mod=elite?ELITE_MODS[ri(0,ELITE_MODS.length-1)]:null;let scale=hpScale(w)*(elite?1.45:1);let z={x,y:gyAt(x),vy:0,t,hp:d.hp*scale,max:d.hp*scale,sp:d.sp*spScale(w)*rnd(.9,1.1),dmg:d.dmg*dmgScale(w),w:d.w,h:d.h,cd:0,fl:0,ph:rnd(0,6),elite,mod:mod?.[1],modName:mod?.[0],armor:d.armor||0,maxArmor:d.armor||0};if(mod?.[1]==='speed')z.sp*=mod[2];if(mod?.[1]==='armor'){z.armor+=mod[2];z.maxArmor=z.armor}if(mod?.[1]==='rage')z.dmg*=mod[2];if(d.boss){z.hp*=1+Math.floor(w/10)*.2;z.max=z.hp;z.sp*=1.1;S.bossSpawned=true;AU.play('boss_roar',{vol:.9})}Z.push(z);discover(t);S.left--;S.alive++;}
 function triggerEvent(){const ev=['AIRDROP','POWER OUTAGE','BLOOD MOON','HORDE','SUPPLY DROP','ELITE HUNT'][ri(0,5)];S.event=ev;S.eventT=18;msg(ev+' EVENT','#ff9f1a');if(ev==='HORDE')S.left+=Math.min(12,5+Math.floor(S.wave/5));if(ev==='AIRDROP'||ev==='SUPPLY DROP'){for(let i=0;i<4;i++)PK.push({x:Math.max(80,Math.min(WW-80,P.x+rnd(-500,500))),y:gyAt(P.x)-40,vy:0,id:Math.random()<.5?'ammo':'part',n:ri(5,15),t:0})}}
 /* Dragon boss AI: walks toward the player, stops at a stand-off distance and breathes fire (ready -> mouth opens -> FIRE -> recover).
    The flame hurts once per breath, only in front of the dragon and only within its visible reach, so the wind-up can be dodged by moving away or jumping. */
@@ -813,12 +813,29 @@ function dragonThink(z,d,dx,dt,move){
  if(z.cd<=0&&ax<DRG.trigger&&Math.abs(P.y-z.y)<DRG.vert&&S.state==='play'){z.atk=0;z.adir=Math.sign(dx)||1;z.moving=0;AU.play('boss_roar',{dx:z.x-P.x,vol:.55});return 0}
  return move;
 }
+/* Orc King boss AI: walks up, winds up and swings the axe. One hit per swing, only on the side he faces, so it can be dodged by backing off or jumping. */
+function orcThink(z,d,dx,dt,move){
+ const ax=Math.abs(dx);if(z.atk==null)z.atk=-1;
+ if(z.atk>=0){
+  z.atk+=dt;z.moving=0;
+  if(!z.swung&&z.atk>=ORC.hitAt){z.swung=1;FX.sh=Math.max(FX.sh,5);AU.play('z_attack',{dx:z.x-P.x,rate:.6});FXE.dust(z.x+z.adir*60,z.y,6,0,1.2)}
+  if(!z.hitP&&z.atk>=ORC.hitAt&&z.atk<ORC.hitEnd&&P.inv<=0&&S.state==='play'&&dx*z.adir>-20&&ax<ORC.reach&&Math.abs(P.y-z.y)<ORC.vert){
+   z.hitP=1;const dmg=z.dmg;P.hp-=Math.max(1,dmg-P.armor*.25)*(1-MOD.dr);Meta.stats.damageTaken+=dmg;addSkillXp('resilience',Math.max(1,Math.round(dmg*.6)));P.inv=.5+MOD.invuln;FX.fl=.4;PA.hurt(dmg);P.vx=z.adir*260;P.x=Math.max(10,Math.min(WW-10,P.x+z.adir*30));
+   if(P.hp<=0&&!cheatDeath()){P.hp=0;S.state='dead';PA.onDeath();endRun()}}
+  if(z.atk>=ORC.total){z.atk=-1;z.cd=ORC.cool}
+  return 0;
+ }
+ if(ax<ORC.stop)move=0;
+ z.moving=move!==0;
+ if(z.cd<=0&&ax<ORC.trigger&&Math.abs(P.y-z.y)<ORC.vert&&S.state==='play'){z.atk=0;z.swung=0;z.hitP=0;z.adir=Math.sign(dx)||1;z.moving=0;AU.play('boss_roar',{dx:z.x-P.x,vol:.55,rate:1.25});return 0}
+ return move;
+}
 function update(dt){if(S.state!=='play'){if(S.state==='dead')PA.deadTick(dt);return}S.t+=dt;Meta.stats.playTime+=dt;if(S.eventT>0)S.eventT-=dt;else S.event=null;if(S.fight){S.sp-=dt;let cap=S.event==='HORDE'?18:12;if(S.left>0&&S.alive<cap&&S.sp<=0){spawnZ();S.sp=Math.max(.6,1.4-.02*S.wave)}if(S.left<=0&&S.alive<=0){S.fight=false;S.inter=10;P.hp=Math.min(P.max,P.hp+P.max*(.25+MOD.waveHeal));Meta.stats.waves=Math.max(Meta.stats.waves,S.wave);Meta.stats.bestWave=Math.max(Meta.stats.bestWave,S.wave);awardCoins(stochRound((15+S.wave*3)*(1+MOD.coin)),'WAVE CLEAR');addXP(25+S.wave*8);addSkillXp('resilience',8+S.wave);checkAchievements();saveMeta();msg('Wave '+S.wave+' cleared!','#ffd166');if((S.wave-PROG.perkWaves.first)%PROG.perkWaves.every===0||S.wave%PROG.perkWaves.boss===0)queuePerkDraft()}}else{S.inter-=dt;if(S.inter<=0)startWave()}
  const mx=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);P.vx=mx*190*(1+MOD.speed+(P.haste>0?MOD.killSpeed:0));P.x=Math.max(10,Math.min(WW-10,P.x+P.vx*dt));const gy=gyAt(P.x);if((keys.KeyW||keys.Space||keys.ArrowUp)&&P.y>=gy-1){P.vy=-440;PA.takeoff()}P.vy+=1200*dt;P.y+=P.vy*dt;if(P.y>=gy){PA.impact=P.vy;P.y=gy;P.vy=0}PA.step(dt,gy);const sx=P.x-cx,sy=P.y-22;P.aim=Math.atan2(mouse.y-sy,mouse.x-sx);P.dir=mouse.x>=sx?1:-1;P.cd-=dt;P.flash-=dt;P.swing-=dt;P.gc-=dt;P.inv-=dt;P.haste=(P.haste||0)-dt;LVUP.t=Math.max(0,LVUP.t-dt);if(MOD.regen>0&&P.hp<P.max)P.hp=Math.min(P.max,P.hp+MOD.regen*dt);
  if(P.rl>0){P.rl-=dt;PA.reloadTick();if(P.rl<=0){const w=WP[P.wp],n=Math.min(magCapacity(P.wp)-(P.mag[P.wp]||0),reserveOf(w));P.mag[P.wp]+=n;if(w.ammo!=='mana')inv[w.ammo||'ammo']-=n;renderPanel()}}if(mouse.down&&(WP[P.wp].auto||!P.fired)){shoot();P.fired=true}if(!mouse.down)P.fired=false;if(mouse.down&&WP[P.wp].auto)P.fired=false;
  for(const b of B){for(let ss=0;ss<2;ss++){b.x+=b.vx*dt/2;b.y+=b.vy*dt/2;for(const z of Z)if(!z.dead&&!b.dead&&!(b.hz&&b.hz.has(z))&&Math.abs(b.x-z.x)<z.w/2+4&&b.y>z.y-z.h&&b.y<z.y){hit(z,b.elem?b.d*elemMul(z,b.elem):b.d,Math.sign(b.vx)*120);if(b.ign)ignite(z,b.ign);if(b.elem)elemBurst(b,z);if(b.pierce>0){b.pierce--;(b.hz=b.hz||new Set()).add(z)}else b.dead=1}if(b.explosive&&b.x&&Math.abs(b.x-P.x)<0){}if(b.y>gyAt(b.x)){if(b.elem&&!b.dead){b.y=gyAt(b.x);elemBurst(b,null)}if(b.ign&&!b.dead){for(let q=0;q<8;q++)FXP.emit(b.x,gyAt(b.x),rnd(-90,90),-rnd(40,140),rnd(.25,.5),2,q%2?'#ff8a1e':'#ffd166',400,2);addLight(b.x,gyAt(b.x)-4,60,'#ff8a1e',.7,.18)}if(!b.dead)groundImpact(b);if(b.explosive&&!b.exploded){b.exploded=1;for(const zz of Z){const ed=Math.hypot(zz.x-b.x,zz.y-b.y);const BR=125*(1+MOD.blast);if(ed<BR)hit(zz,b.d*(1+MOD.blast*.67)*Math.max(.2,1-ed/BR),Math.sign(zz.x-b.x)*180)}for(let q=0;q<22;q++)PT.push({x:b.x,y:b.y,vx:rnd(-220,220),vy:rnd(-240,40),l:.8,c:'#ff8a1e'});FX.sh=Math.max(FX.sh,8);PA.explosion(b.x,b.y)}b.dead=1} }b.l-=dt;if(b.l<=0){if(b.elem&&!b.dead)fizzle(b);b.dead=1}}B=B.filter(b=>!b.dead);
  BURNING=0;for(const z of Z)if(z.burn&&!z.dead)BURNING++;for(const z of Z)if(z.burn)burnTick(z,dt);
- for(const z of Z){const d=ZT[z.t],dx=P.x-z.x,gz=gyAt(z.x);const fz=z.frz>0,sl=fz?0:(z.chill>0?(d.boss?.75:.55):1);if(z.chill>0){z.chill-=dt;if(z.chill<=0)z.cn=0}if(fz)z.frz-=dt;if(z.frzImm>0)z.frzImm-=dt;z.cd-=dt*sl;z.fl-=dt;if(z.atkT>0)z.atkT-=dt*sl;if(z.t==='crawler'){const hb=CRW.hb[crawlerPose(z).col];z.w=hb[0];z.h=hb[1]}z.ph+=dt*6*sl;if(z.mod==='regen')z.hp=Math.min(z.max,z.hp+5*dt);let move=Math.sign(dx)*z.sp*dt*sl*(Math.abs(dx)>8?1:0);if(fz){move=0;z.moving=0;if(z.cd<.2)z.cd=.2;if(Math.random()<dt*14)addLight(z.x,z.y-z.h/2,54,'#7fe0ff',.55,.12)}else if(d.boss)move=dragonThink(z,d,dx,dt*sl,move);else if(d.explode)move=creepooThink(z,d,dx,dt*sl,move);else if(d.ranged)move=venomThink(z,d,dx,dt*sl,move);if(d.scream&&z.cd<=0&&Math.abs(dx)<360){S.left+=Math.min(3,1+Math.floor(S.wave/20));z.cd=7;msg('SCREAMER ALERT!','#ffd166');AU.play('screech',{dx:z.x-P.x})}if(!fz&&d.leap&&z.y>=gz-1&&Math.abs(dx)<600&&Math.random()<.015)z.vy=-430;if(!fz&&d.jump&&z.y>=gz-1&&Math.random()<.01)z.vy=-360;if(!fz&&d.hunter)move=Math.sign(dx)*z.sp*dt*sl;z.x+=move;z.x=Math.max(10,Math.min(WW-10,z.x));z.vy+=1200*dt;z.y+=z.vy*dt;const g2=gyAt(z.x);if(z.y>=g2){z.y=g2;z.vy=0}
+ for(const z of Z){const d=ZT[z.t],dx=P.x-z.x,gz=gyAt(z.x);const fz=z.frz>0,sl=fz?0:(z.chill>0?(d.boss?.75:.55):1);if(z.chill>0){z.chill-=dt;if(z.chill<=0)z.cn=0}if(fz)z.frz-=dt;if(z.frzImm>0)z.frzImm-=dt;z.cd-=dt*sl;z.fl-=dt;if(z.atkT>0)z.atkT-=dt*sl;if(z.t==='crawler'){const hb=CRW.hb[crawlerPose(z).col];z.w=hb[0];z.h=hb[1]}z.ph+=dt*6*sl;if(z.mod==='regen')z.hp=Math.min(z.max,z.hp+5*dt);let move=Math.sign(dx)*z.sp*dt*sl*(Math.abs(dx)>8?1:0);if(fz){move=0;z.moving=0;if(z.cd<.2)z.cd=.2;if(Math.random()<dt*14)addLight(z.x,z.y-z.h/2,54,'#7fe0ff',.55,.12)}else if(z.t==='orcking')move=orcThink(z,d,dx,dt*sl,move);else if(d.boss)move=dragonThink(z,d,dx,dt*sl,move);else if(d.explode)move=creepooThink(z,d,dx,dt*sl,move);else if(d.ranged)move=venomThink(z,d,dx,dt*sl,move);if(d.scream&&z.cd<=0&&Math.abs(dx)<360){S.left+=Math.min(3,1+Math.floor(S.wave/20));z.cd=7;msg('SCREAMER ALERT!','#ffd166');AU.play('screech',{dx:z.x-P.x})}if(!fz&&d.leap&&z.y>=gz-1&&Math.abs(dx)<600&&Math.random()<.015)z.vy=-430;if(!fz&&d.jump&&z.y>=gz-1&&Math.random()<.01)z.vy=-360;if(!fz&&d.hunter)move=Math.sign(dx)*z.sp*dt*sl;z.x+=move;z.x=Math.max(10,Math.min(WW-10,z.x));z.vy+=1200*dt;z.y+=z.vy*dt;const g2=gyAt(z.x);if(z.y>=g2){z.y=g2;z.vy=0}
  if(!d.explode&&z.mod==='explode'&&Math.abs(dx)<55&&z.cd<=0){for(let i=0;i<14;i++)PT.push({x:z.x,y:z.y-20,vx:rnd(-180,180),vy:rnd(-220,0),l:.7,c:'#ff8a1e'});PA.explosion(z.x,z.y-12);if(Math.abs(dx)<120){P.hp-=d.dmg*(1-MOD.dr);Meta.stats.damageTaken+=d.dmg;PA.hurt(d.dmg)}kill(z);z.cd=999}
  if(Math.abs(dx)<(z.w+P.w)/2+4&&Math.abs(P.y-z.y)<34&&z.cd<=0&&P.inv<=0&&!d.ranged&&!d.explode&&!d.boss){let dmg=z.dmg;if(z.mod==='rage'&&z.hp<z.max*.35)dmg*=1.35;P.hp-=Math.max(1,dmg-P.armor*.25)*(1-MOD.dr);Meta.stats.damageTaken+=dmg;addSkillXp('resilience',Math.max(1,Math.round(dmg*.6)));P.inv=.5+MOD.invuln;FX.fl=.4;PA.hurt(dmg);AU.play('z_attack',{dx:z.x-P.x});FX.sh=Math.max(FX.sh,5);z.cd=d.knock?.1:.8;z.atkT=.46;z.adir=Math.sign(dx)||1;P.vx=Math.sign(-dx)*((d.knock||1)*180);if(P.hp<=0&&!cheatDeath()){P.hp=0;S.state='dead';PA.onDeath();endRun()}}
  }Z=Z.filter(z=>!z.dead);
@@ -1178,7 +1195,7 @@ function gameUI_uiToggle(){document.getElementById('game-ui').addEventListener('
  const pa=document.getElementById('pause-audio');if(GameState.isPaused&&pa)pa.innerHTML=audioSettingsHTML()+interfaceSettingsHTML();
  if(GameState.metaOpen&&metaTab==='settings'){const st=metaContent.scrollTop;renderMeta('settings');metaContent.scrollTop=st}})}
 function hud(){
- const boss=document.getElementById('boss-hud'),bf=document.getElementById('boss-fill'),bn=document.getElementById('boss-name');const bz=Z.find(z=>z.t==='boss');
+ const boss=document.getElementById('boss-hud'),bf=document.getElementById('boss-fill'),bn=document.getElementById('boss-name');const bz=Z.find(z=>ZT[z.t].boss);
  if(bz){boss.style.display='block';bn.textContent=(bz.elite?'ELITE ':'')+ZT[bz.t].n;bf.style.width=Math.max(0,bz.hp/bz.max*100)+'%'}else boss.style.display='none';
  g.textBaseline='top';g.globalAlpha=1;const w=WP[P.wp],hotbar=getHotbarWeapons();UX.drawWorld();
  // --- health ---
@@ -1203,7 +1220,7 @@ function hud(){
  // --- message log ---
  UX.drawMessages();
  // --- wave / hostiles ---
- const boss10=S.wave%10===0;UX.drawWavePanel(boss10);
+ const bossWave=S.wave%5===0;UX.drawWavePanel(bossWave);
  if(S.event&&S.eventT>0){const ey=UX.waveBottom+4;panelBox(W/2-100,ey,200,18,UIC.amber);tx(S.event+'  '+Math.ceil(S.eventT)+'s',W/2,ey+4,UIC.amber,10,'center')}
  UX.drawKills();
  // --- loadout: consumables | weapon slots | current weapon (new panels; the old plain boxes below are the fallback until the art loads) ---
@@ -1569,7 +1586,7 @@ const clampN=(v,a,b)=>Math.min(b,Math.max(a,v));
 const ease3=x=>{x=clampN(x,0,1);return x*x*(3-2*x)};
 const SURF={town:'dirt',forest:'grass',industrial:'metal',hospital:'concrete',military:'dirt'};
 const surf=()=>SURF[(S&&S.map)||Meta.map]||'dirt';
-const VIS={boss:[160,124],exploder:[30,62],spitter:[64,66],brute:[58,82],tank:[56,78],mutant:[50,74],armored:[42,66],screamer:[44,64],crawler:[90,40],swarm:[38,48]};
+const VIS={boss:[160,124],orcking:[144,144],exploder:[30,62],spitter:[64,66],brute:[58,82],tank:[56,78],mutant:[50,74],armored:[42,66],screamer:[44,64],crawler:[90,40],swarm:[38,48]};
 const visOf=t=>VIS[t]||[40,62];
 
 /* ---------- weapon classes, recoil and reload timelines ---------- */
@@ -1768,8 +1785,8 @@ PA.onSwitch=id=>{PA.swapT=.9;PA.kick=0;PA.kickR=0;AU.play('switch');PA.rlF=0;PA.
 PA.locked=()=>{AU.play('ui_fail');msg('WEAPON LOCKED — CRAFT THIS WEAPON TO UNLOCK','#ffd166')};
 PA.failUI=b=>{AU.play('ui_fail');msg(b&&b.textContent.includes('OWNED')?'ALREADY OWNED':'NOT ENOUGH MATERIALS','#e0533d')};
 PA.onKill=z=>{if(z.boom)return;const v=visOf(z.t);if(DEATHS.length>=24)DEATHS.shift();DEATHS.push({x:z.x,y:z.y,t:z.t,vw:v[0],vh:v[1],dir:z.x>=P.x?1:-1,age:0,flip:z.x>P.x});
- AU.play(z.t==='boss'?'boss_roar':'z_death',{dx:z.x-P.x,rate:(z.t==='tank'||z.t==='brute'||z.t==='boss'||z.t==='mutant')?.7:z.t==='swarm'?1.4:1});
- if(z.t==='boss')FX.sh=Math.max(FX.sh,7);for(let i=0;i<4;i++)FXP.emit(z.x+rnd(-6,6),z.y-z.h/2,rnd(-70,70),-rnd(40,130),rnd(.3,.6),2,'#6e1414',520,2)};
+ AU.play(ZT[z.t].boss?'boss_roar':'z_death',{dx:z.x-P.x,rate:(z.t==='tank'||z.t==='brute'||z.t==='boss'||z.t==='orcking'||z.t==='mutant')?.7:z.t==='swarm'?1.4:1});
+ if(ZT[z.t].boss)FX.sh=Math.max(FX.sh,7);for(let i=0;i<4;i++)FXP.emit(z.x+rnd(-6,6),z.y-z.h/2,rnd(-70,70),-rnd(40,130),rnd(.3,.6),2,'#6e1414',520,2)};
 PA.explosion=(x,y)=>{AU.play('explosion',{dx:x-P.x});FXE.smoke(x,y,6,9);FXE.sparks(x,y,12,260);FXE.dust(x,gyAt(x),6,0,1.4);addLight(x,y,170,'#ffb45a',1,.28);FX.sh=Math.max(FX.sh,8)};
 PA.onPickup=(id,p)=>{AU.play('pickup',{dx:p.x-P.x});const r=IT[id]?.[1]??0;FXE.burst(p.x,p.y-6,RC[r]||'#fff');UX.floatPickup(id,p)};
 PA.onGather=t=>{if(t.k==='tree'){AU.play('chop');FXE.splinters(t.x,gyAt(t.x)-34,6);FXE.dust(t.x,gyAt(t.x),1,0,.4)}else{AU.play('mine');FXE.chips(t.x,gyAt(t.x)-14,6);FXE.sparks(t.x,gyAt(t.x)-14,3,120)}};
@@ -1787,7 +1804,7 @@ PA.fxUpdate=dt=>{
   if(P.wp==='wand'&&S.state==='play'&&Math.random()<dt*9){const m=muzzleWorld(),sk=skillOf('wand');FXP.emit(m.x+rnd(-6,4),m.y+rnd(-7,5),rnd(-12,12),-rnd(8,28),rnd(.4,.7),2,Math.random()<.5?sk.col:(sk.id==='ice'?'#e8fbff':'#ffe066'),-6,0)}
  if(P.rl<=0){PA.rlF=0;PA.rlMark=0}
  PA.zT-=dt;if(PA.zT<=0){PA.zT=rnd(1.1,2.4);let pick=null,n=0;for(const z of Z){if(z.dead)continue;if(Math.abs(z.x-P.x)<900&&Math.random()*(++n)<1)pick=z}
-  if(pick){const t=pick.t;AU.play(t==='fast'||t==='hunter'||t==='swarm'||t==='crawler'?'z_rasp':'z_groan',{dx:pick.x-P.x,rate:(t==='tank'||t==='brute'||t==='boss'||t==='mutant')?.7:t==='swarm'?1.4:1})}}
+  if(pick){const t=pick.t;AU.play(t==='fast'||t==='hunter'||t==='swarm'||t==='crawler'?'z_rasp':'z_groan',{dx:pick.x-P.x,rate:(t==='tank'||t==='brute'||t==='boss'||t==='orcking'||t==='mutant')?.7:t==='swarm'?1.4:1})}}
  AU.tick(dt);
  // ambient motes / leaves (parallax with camera)
  const dcx=cx-MOTE.lcx;MOTE.lcx=cx;const wind=Math.sin(S.t*.15)*12+10,forest=(S.map||Meta.map)==='forest';
@@ -2048,7 +2065,21 @@ function dragonDraw(z,sx,bottom,dw,dh){
  g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
  g.drawImage(im,col*cw,row*DRG.fh,cw,DRG.fh,-cw*s/2,-DRG.ground*s,cw*s,DRG.fh*s);g.restore();return true;
 }
-function enemyArt(z,sx,bottom,dw,dh){return z.t==='normal'?walkerDraw(z,sx,bottom,dw,dh):z.t==='fast'?runnerDraw(z,sx,bottom,dw,dh):z.t==='boss'?dragonDraw(z,sx,bottom,dw,dh):z.t==='exploder'?creepooDraw(z,sx,bottom,dw,dh):z.t==='spitter'?venomDraw(z,sx,bottom,dw,dh):z.t==='crawler'?crawlerDraw(z,sx,bottom,dw,dh):z.t==='tank'?tankDraw(z,sx,bottom,dw,dh):z.t==='armored'?armoredDraw(z,sx,bottom,dw,dh):z.t==='screamer'?screamerDraw(z,sx,bottom,dw,dh):false}
+/* ---------- Orc King: one 48px sheet, frames 0-3 idle, 4-11 walk, 12-19 attack (timings copied from orc-king-all-sheet.json). ---------- */
+const ORC_SHEET='assets/enemies/orc_king_sheet.png';
+const ORC={fw:48,ground:46,stride:72,idle:[.2,.22,.18,.2],attack:[.11,.12,.16,.05,.09,.14,.12,.13],trigger:92,stop:60,reach:105,vert:60,cool:1.2};
+const orcSum=a=>a.reduce((x,y)=>x+y,0);ORC.hitAt=orcSum(ORC.attack.slice(0,3));ORC.hitEnd=orcSum(ORC.attack.slice(0,5));ORC.total=orcSum(ORC.attack);
+function orcFrame(seq,t){let acc=0;for(let i=0;i<seq.length;i++){acc+=seq[i];if(t<acc)return i}return seq.length-1}
+function orcDraw(z,sx,bottom,dw){
+ const im=ART.get(ORC_SHEET);if(!im||!im.complete||im.naturalWidth<=0)return false;
+ const atk=z.atk>=0,left=atk?z.adir<0:z.x>P.x,s=dw/ORC.fw;let f;
+ if(atk)f=12+orcFrame(ORC.attack,z.atk);
+ else if(z.moving)f=4+(Math.floor(z.x/ORC.stride*8*(left?-1:1))%8+8)%8;
+ else f=orcFrame(ORC.idle,S.t%orcSum(ORC.idle));
+ g.save();g.translate(Math.round(sx),Math.round(bottom));if(left)g.scale(-1,1);g.imageSmoothingEnabled=false;
+ g.drawImage(im,f*ORC.fw,0,ORC.fw,ORC.fw,-ORC.fw*s/2,-ORC.ground*s,ORC.fw*s,ORC.fw*s);g.restore();return true;
+}
+function enemyArt(z,sx,bottom,dw,dh){return z.t==='orcking'?orcDraw(z,sx,bottom,dw):z.t==='normal'?walkerDraw(z,sx,bottom,dw,dh):z.t==='fast'?runnerDraw(z,sx,bottom,dw,dh):z.t==='boss'?dragonDraw(z,sx,bottom,dw,dh):z.t==='exploder'?creepooDraw(z,sx,bottom,dw,dh):z.t==='spitter'?venomDraw(z,sx,bottom,dw,dh):z.t==='crawler'?crawlerDraw(z,sx,bottom,dw,dh):z.t==='tank'?tankDraw(z,sx,bottom,dw,dh):z.t==='armored'?armoredDraw(z,sx,bottom,dw,dh):z.t==='screamer'?screamerDraw(z,sx,bottom,dw,dh):false}
 function drawEnemy(z){
  const d=ZT[z.t],sx0=z.x-cx;if(sx0<-90||sx0>W+90)return;const bob=Math.sin(z.ph)*1.2,flash=z.fl>0;
  const vis=visOf(z.t),vw=vis[0],vh=vis[1],hk=z.hr>0?Math.min(1,z.hr/.12):0,sx=sx0+(z.hrd||0)*hk*4;
