@@ -679,7 +679,7 @@ function validateProgression(){const e=[],ks=new Set(MOD_KEYS),ids=new Set(),chk
  for(const n of TREE_NODES){if(ids.has(n.id))e.push('Duplicate id '+n.id);ids.add(n.id);chk(n.mods,'Talent '+n.id);if(!(n.max>=1)||!(n.tier>=1&&n.tier<=5))e.push('Talent '+n.id+' has invalid tier/max')}
  for(const p of PROG.perks){if(ids.has(p.id))e.push('Duplicate id '+p.id);ids.add(p.id);chk(p.mods,'Perk '+p.id);if(!(p.rarity>=0&&p.rarity<=3)||!(p.max>=1))e.push('Perk '+p.id+' has invalid rarity/max')}
  return e}
-function reset(cp){
+function reset(cp,startWaveNumber){const requestedWave=Number.isSafeInteger(startWaveNumber)&&startWaveNumber>=1&&startWaveNumber<=1000?startWaveNumber:1;
  const useCp=!!(cp&&typeof cp==='object'&&cp.inv&&cp.wave>=10);   /* callers that pass nothing (or an event) get the normal wave-1 run */
  if(S)S.perks={};recalcMods();   /* last run's perks must not leak into this run's starting magazines */
  const p1=rnd(0,9),p2=rnd(0,9),p3=rnd(0,9);HT=[];
@@ -687,7 +687,7 @@ function reset(cp){
  TR=[];for(let x=120;x<WW-100;x+=ri(90,220)){TR.push({x,k:Math.random()<.6?'tree':'rock',hp:3,dead:0})}
  P={x:WW/2,y:gyAt(WW/2),vx:0,vy:0,hp:100,max:100,armor:0,dir:1,aim:0,wp:getHotbarWeapons().includes(Meta.equipped.weapon)?Meta.equipped.weapon:getHotbarWeapons()[0],cd:0,rl:0,mag:Object.fromEntries(Object.entries(WP).filter(([,w])=>!w.melee&&w.mag).map(([k,w])=>[k,magCapacity(k)]),),inv:0,swing:0,flash:0,gc:0,w:18,h:36};
  inv={ammo:72,bandage:2,medkit:0,grenade:1,molotov:0,wood:0,stone:0,scrap:0,cloth:0,bone:0,meat:0,part:0,metal:0,electronics:0,fuel:0,chemicals:0};Z=[];B=[];PK=[];PT=[];MS=[];DN=[];CS=[];BS=[];FX.sh=0;FX.fl=0;hpS=100;BN=0;deco=[];for(let x=200;x<WW-100;x+=ri(150,330))deco.push({x,k:ri(0,11),s:ri(0,99)});
- S={state:'play',t:0,kills:0,items:0,wave:0,left:0,alive:0,sp:0,inter:3,eliteKills:0,bossKills:0,event:null,eventT:0,fight:true,map:Meta.map,perks:{},perkQueue:0,undyingUsed:0,xpGained:0};
+ S={state:'play',t:0,kills:0,items:0,wave:useCp?0:requestedWave-1,left:0,alive:0,sp:0,inter:3,eliteKills:0,bossKills:0,event:null,eventT:0,fight:true,map:Meta.map,perks:{},perkQueue:0,undyingUsed:0,xpGained:0};
  recalcMods();P.hp=P.max;hpS=P.hp;P.haste=0;LVUP.t=0;
  if(useCp)applyCheckpoint(cp);
  PA.reset();startWave();if(useCp){S.sp=5;msg('CHECKPOINT — WAVE '+cp.wave,'#8fd36a')}renderPanel();if(progNotice){msg(progNotice,'#8fd3ff');progNotice=''}if(migrationNotice){msg(migrationNotice,'#ffd166');migrationNotice=''}
@@ -814,8 +814,32 @@ function dragonThink(z,d,dx,dt,move){
  return move;
 }
 /* Orc King boss AI: walks up, winds up and swings the axe. One hit per swing, only on the side he faces, so it can be dodged by backing off or jumping. */
+function orcShock(z,dt){
+ const w=z.shock;if(!w)return;const before=w.r;w.r+=ORC.waveSpeed*dt;
+ const dist=Math.abs(P.x-w.x);
+ /* hits once, as the front passes the player, and only if the player's feet are near the ground */
+ if(!w.hit&&dist>=before-30&&dist<=w.r+12&&P.y>=gyAt(P.x)-ORC.jumpClear&&P.inv<=0&&S.state==='play'){
+  w.hit=1;const dmg=z.dmg*ORC.slamDmg;P.hp-=Math.max(1,dmg-P.armor*.25)*(1-MOD.dr);Meta.stats.damageTaken+=dmg;addSkillXp('resilience',Math.max(1,Math.round(dmg*.6)));P.inv=.5+MOD.invuln;FX.fl=.4;PA.hurt(dmg);P.vy=-260;P.x=Math.max(10,Math.min(WW-10,P.x+(Math.sign(P.x-w.x)||1)*45));
+  if(P.hp<=0&&!cheatDeath()){P.hp=0;S.state='dead';PA.onDeath();endRun()}}
+ if(w.r>=ORC.waveRange)z.shock=null
+}
+function orcShockDraw(z){
+ const w=z.shock;if(!w)return;g.globalAlpha=Math.max(.25,1-w.r/ORC.waveRange);
+ for(const s of[-1,1])for(let i=0;i<3;i++){const x=w.x+s*(w.r-i*11),y=gyAt(x),h=22-i*6,q=Math.round(x-cx);px(q-4,y-h,8,h,'#ff8a1e');px(q-2,y-h-3,4,h,'#ffd166');px(q-6,y-4,12,4,'#c1433e')}
+ g.globalAlpha=1
+}
 function orcThink(z,d,dx,dt,move){
  const ax=Math.abs(dx);if(z.atk==null)z.atk=-1;
+ if(z.slamCd==null){z.slam=-1;z.slamCd=ORC.slamFirst}
+ orcShock(z,dt);
+ if(z.slam>=0){
+  const before=z.slam;z.slam+=dt;z.moving=0;
+  if(before<ORC.slamAt&&z.slam>=ORC.slamAt){z.shock={x:z.x,r:30,hit:0};FX.sh=Math.max(FX.sh,10);AU.play('explosion',{dx:z.x-P.x,rate:.7,vol:.7});FXE.dust(z.x-50,z.y,8,-1,1.6);FXE.dust(z.x+50,z.y,8,1,1.6);FXE.sparks(z.x+z.adir*40,z.y-6,14,240);addLight(z.x,z.y-10,190,'#ff8a1e',.9,.3)}
+  if(z.slam>=ORC.slamTotal){z.slam=-1;z.slamCd=ORC.slamCool;z.cd=ORC.cool}
+  return 0;
+ }
+ z.slamCd-=dt;
+ if(z.atk<0&&z.slamCd<=0&&ax<ORC.slamTrigger&&S.state==='play'){z.slam=0;z.adir=Math.sign(dx)||1;z.moving=0;AU.play('boss_roar',{dx:z.x-P.x,vol:.8,rate:.85});return 0}
  if(z.atk>=0){
   z.atk+=dt;z.moving=0;
   if(!z.swung&&z.atk>=ORC.hitAt){z.swung=1;FX.sh=Math.max(FX.sh,5);AU.play('z_attack',{dx:z.x-P.x,rate:.6});FXE.dust(z.x+z.adir*60,z.y,6,0,1.2)}
@@ -1009,7 +1033,7 @@ function draw(){
   for(const d of deco)drawProp(d);
   for(const t of TR)drawResource(t);
   for(const p of PK)drawPickup(p);
-  PA.drawShadows();PA.drawDeaths();for(const z of Z)drawEnemy(z);drawBursts();
+  PA.drawShadows();PA.drawDeaths();for(const z of Z)drawEnemy(z);for(const z of Z)orcShockDraw(z);drawBursts();
   drawPlayer();drawBlasts();
   drawProjectiles();drawEffects();FXP.draw();PA.drawMotes();PA.drawLighting();
   // Combat lighting remains subtle and uses hard-edged layers instead of a full-screen shader.
@@ -1403,7 +1427,7 @@ function isDeadHorizonAdmin(){const u=window.DeadHorizonAuth?.user?.();return !!
 function renderMeta(tab){metaTab=tab;metaCoins.textContent=Meta.coins.toLocaleString();const tabs=[['profile','PROFILE'],['talents','TALENTS'+(talentPoints()>0?' ('+talentPoints()+')':'')],['skills','SKILLS'],['perks','PERKS'],['armory','ARMORY'],['shop','COSMETICS'],['collection','COLLECTION'],['bestiary','BESTIARY'],['ach','ACHIEVEMENTS'],['maps','MAPS'],['daily','DAILY'],['settings','SETTINGS']];if(isDeadHorizonAdmin())tabs.push(['admin','ADMIN']);metaTabs.innerHTML=tabs.map(([id,n])=>`<button class="meta-tab ${id===tab?'active':''}" data-tab="${id}">${n}</button>`).join('');let h='';
  if(tab==='admin'){
    if(!isDeadHorizonAdmin())h='<div class="meta-item"><h4>ACCESS DENIED</h4><p>Owner account required.</p></div>';
-   else h='<div class="meta-item"><h4>OWNER ADMIN</h4><p>Grant Horizon Coins to your Dead Horizon account.</p><label for="dh-admin-coin-amount">COINS TO ADD (1–1,000,000)</label><br><input id="dh-admin-coin-amount" type="number" min="1" max="1000000" step="1" value="1000" style="margin:8px 0;padding:10px;background:#07090e;color:#fff;border:1px solid #39465c;font:inherit;width:min(100%,360px)"><div class="meta-actions"><button type="button" data-action="admin-grant-coins">GRANT COINS</button></div></div>';
+   else h='<div class="meta-item"><h4>OWNER ADMIN</h4><p>Grant Horizon Coins to your Dead Horizon account.</p><label for="dh-admin-coin-amount">COINS TO ADD (1–1,000,000)</label><br><input id="dh-admin-coin-amount" type="number" min="1" max="1000000" step="1" value="1000" style="margin:8px 0;padding:10px;background:#07090e;color:#fff;border:1px solid #39465c;font:inherit;width:min(100%,360px)"><div class="meta-actions"><button type="button" data-action="admin-grant-coins">GRANT COINS</button></div><hr style="width:100%;border:0;border-top:1px solid #273144;margin:18px 0"><h4>RUN CONTROLS</h4><p>Start a fresh run at a selected wave. This ends a run already in progress.</p><label for="dh-admin-start-wave">STARTING WAVE (1–1,000)</label><br><input id="dh-admin-start-wave" type="number" min="1" max="1000" step="1" value="1" style="margin:8px 0;padding:10px;background:#07090e;color:#fff;border:1px solid #39465c;font:inherit;width:min(100%,360px)"><div class="meta-actions"><button type="button" data-action="admin-start-wave">START AT SELECTED WAVE</button></div></div>';
   }
   if(tab==='profile'){h=`<div class="meta-grid">${[['PLAYER LEVEL',PLV.level+(PLV.max?' (MAX)':'')],['XP',PLV.max?'MAX':PLV.into.toLocaleString()+' / '+PLV.need.toLocaleString()],['TALENT POINTS',talentPoints()],['TOTAL KILLS',Meta.stats.kills],['BEST WAVE',Meta.stats.bestWave],['BOSSES',Meta.stats.bossKills],['ELITES',Meta.stats.eliteKills],['COINS EARNED',Meta.stats.coinsEarned],['COSMETICS',Meta.ownedCos.length+'/'+Object.keys(COS).length],['PLAY TIME',fmt(Meta.stats.playTime)]].map(x=>`<div class="meta-item"><h4>${x[0]}</h4><div>${x[1]}</div></div>`).join('')}</div><div class="meta-actions"><button data-action="export">EXPORT SAVE</button><button data-action="import">IMPORT SAVE</button><button data-action="reset">RESET SAVE</button></div>`}
  if(tab==='armory')h=armoryHTML();
@@ -1486,7 +1510,14 @@ metaContent.addEventListener('click',e=>{
    if(!Number.isSafeInteger(Meta.coins+amount)||!Number.isSafeInteger(Meta.stats.coinsEarned+amount)){msg('COIN TOTAL IS TOO LARGE','#e0533d');return}
    Meta.coins+=amount;Meta.stats.coinsEarned+=amount;saveMeta();renderMeta('admin');msg('OWNER GRANT: +'+amount.toLocaleString()+' HORIZON COINS','#ffd166');return
   }
- if(b.dataset.buy){
+ if(b.dataset.action==='admin-start-wave'){
+   if(!isDeadHorizonAdmin()){msg('OWNER ACCOUNT REQUIRED','#e0533d');renderMeta('profile');return}
+   const wave=Number(document.getElementById('dh-admin-start-wave')?.value);
+   if(!Number.isSafeInteger(wave)||wave<1||wave>1000){msg('ENTER A WHOLE NUMBER FROM 1 TO 1,000','#e0533d');return}
+   if(S.state==='play'&&!confirm('Start a fresh run at wave '+wave+'? Your current run will end.'))return;
+   const wasPlaying=GameState.isPlaying;Meta.cpLast=0;saveMetaObject(Meta);closeMeta(true);reset(null,wave);GameState.isPlaying=true;GameState.isPaused=false;syncGameLayout();if(!wasPlaying)requestGameFullscreen();return
+  }
+  if(b.dataset.buy){
   const id=b.dataset.buy,c=COS[id];if(!c)return;
   if(Meta.ownedCos.includes(id)){cosmeticNotify('Cosmetic นี้ซื้อไปแล้ว',false);renderMeta('shop');return}
   const price=Math.max(0,Math.floor(Number(c.price)||0));
@@ -2068,12 +2099,16 @@ function dragonDraw(z,sx,bottom,dw,dh){
 /* ---------- Orc King: one 48px sheet, frames 0-3 idle, 4-11 walk, 12-19 attack (timings copied from orc-king-all-sheet.json). ---------- */
 const ORC_SHEET='assets/enemies/orc_king_sheet.png';
 const ORC={fw:48,ground:46,stride:72,idle:[.2,.22,.18,.2],attack:[.11,.12,.16,.05,.09,.14,.12,.13],trigger:92,stop:60,reach:105,vert:60,cool:1.2};
-const orcSum=a=>a.reduce((x,y)=>x+y,0);ORC.hitAt=orcSum(ORC.attack.slice(0,3));ORC.hitEnd=orcSum(ORC.attack.slice(0,5));ORC.total=orcSum(ORC.attack);
+const ORC_SLAM='assets/enemies/orc_king_slam_sheet.png';
+/* slam: timings from orc-king-slam-sheet.json, with the raised-axe frame held longer as a warning */
+Object.assign(ORC,{slam:[.11,.12,.42,.055,.085,.105,.14,.12],slamFirst:2.5,slamCool:7,slamTrigger:280,slamDmg:1.5,waveSpeed:420,waveRange:320,jumpClear:24});
+const orcSum=a=>a.reduce((x,y)=>x+y,0);ORC.hitAt=orcSum(ORC.attack.slice(0,3));ORC.hitEnd=orcSum(ORC.attack.slice(0,5));ORC.total=orcSum(ORC.attack);ORC.slamAt=orcSum(ORC.slam.slice(0,3));ORC.slamTotal=orcSum(ORC.slam);
 function orcFrame(seq,t){let acc=0;for(let i=0;i<seq.length;i++){acc+=seq[i];if(t<acc)return i}return seq.length-1}
 function orcDraw(z,sx,bottom,dw){
- const im=ART.get(ORC_SHEET);if(!im||!im.complete||im.naturalWidth<=0)return false;
- const atk=z.atk>=0,left=atk?z.adir<0:z.x>P.x,s=dw/ORC.fw;let f;
- if(atk)f=12+orcFrame(ORC.attack,z.atk);
+ const slam=z.slam>=0,im=ART.get(slam?ORC_SLAM:ORC_SHEET);if(!im||!im.complete||im.naturalWidth<=0)return false;
+ const atk=z.atk>=0,left=atk||slam?z.adir<0:z.x>P.x,s=dw/ORC.fw;let f;
+ if(slam)f=orcFrame(ORC.slam,z.slam);
+ else if(atk)f=12+orcFrame(ORC.attack,z.atk);
  else if(z.moving)f=4+(Math.floor(z.x/ORC.stride*8*(left?-1:1))%8+8)%8;
  else f=orcFrame(ORC.idle,S.t%orcSum(ORC.idle));
  g.save();g.translate(Math.round(sx),Math.round(bottom));if(left)g.scale(-1,1);g.imageSmoothingEnabled=false;
