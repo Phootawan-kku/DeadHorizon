@@ -468,7 +468,7 @@ function reload(){const w=WP[P.wp],ammo=w.ammo||'ammo',cap=magCapacity(P.wp);if(
  P.rl=w.reload*(Meta.attachments[P.wp]?.includes('reload')?.8:1)*Math.max(.35,1-MOD.reload);P.rlMax=P.rl;PA.rlMark=0;PA.rlF=0}
 function shoot(){
  const w=WP[P.wp];if(P.cd>0||P.rl>0)return;
- if(w.melee){P.cd=w.rate*Math.max(.4,1-MOD.rate-MOD.meleeRate);P.swing=.15;PA.swingT=.15;AU.play('melee_swing',{rate:w.rate>.8?.8:1});for(const z of Z)if(Math.abs(z.x-P.x-P.dir*w.range/2)<w.range/2+z.w/2&&Math.abs(z.y-P.y)<40)hit(z,dmgOut(w.dmg,'melee'),P.dir*(w.knock||220));return}
+ if(w.melee){const swDur=w.sheet?KATANA_TOTAL:.15;P.cd=w.rate*Math.max(.4,1-MOD.rate-MOD.meleeRate);P.swing=swDur;PA.swingT=swDur;PA.swingDur=swDur;AU.play('melee_swing',{rate:w.sheet?1.3:(w.rate>.8?.8:1)});for(const z of Z)if(Math.abs(z.x-P.x-P.dir*w.range/2)<w.range/2+z.w/2&&Math.abs(z.y-P.y)<40)hit(z,dmgOut(w.dmg,'melee'),P.dir*(w.knock||220));return}
  const ammo=w.ammo||'ammo';if((P.mag[P.wp]||0)<=0){reload();return}if((inv[ammo]||0)<0)return;
  if(!(MOD.ammoSave>0&&Math.random()<MOD.ammoSave))P.mag[P.wp]--;const sk=w.skills?skillOf(P.wp):null;P.cd=w.rate*(sk?sk.rate:1)*Math.max(.4,1-MOD.rate);P.flash=.06;P.gc=.1;
  const kind=wkind(P.wp),rc=REC[kind]||REC.pistol;FX.sh=Math.max(FX.sh,rc.sh);
@@ -1680,9 +1680,9 @@ const DEATHS=[];const BLASTS=[];const BURSTS=[];   /* wand element bursts: {x,y,
 /* ---------- player animation state ---------- */
 const PA={state:'idle',stT:0,phase:0,lastX:null,spd:0,air:false,airT:0,impact:0,landT:0,landS:0,takeoffT:0,hurtT:0,mv:0,lastStep:0,
  R:{lL:0,lR:0,liL:0,liR:0,tDy:0,tRot:0,hDy:0,hDx:0,sy:1,sx:1,death:0},
- kick:0,kickR:0,flK:0,swingT:0,slT:0,pumpT:0,rlMark:0,rlF:0,smokeT:0,smokeE:0,emptyT:0,noAmmoMsgT:0,swapT:0,healT:0,savedT:0,savedAt:0,zT:2,hoverEl:null,slot:[0,0,0,0,0,0],
+ kick:0,kickR:0,flK:0,swingT:0,swingDur:.15,slT:0,pumpT:0,rlMark:0,rlF:0,smokeT:0,smokeE:0,emptyT:0,noAmmoMsgT:0,swapT:0,healT:0,savedT:0,savedAt:0,zT:2,hoverEl:null,slot:[0,0,0,0,0,0],
  landings:0,steps:0,takeoffs:0};
-PA.reset=()=>{PA.state='idle';PA.phase=0;PA.lastX=null;PA.air=false;PA.airT=0;PA.landT=0;PA.takeoffT=0;PA.hurtT=0;PA.mv=0;PA.kick=0;PA.kickR=0;PA.flK=0;PA.swingT=0;PA.slT=0;PA.pumpT=0;PA.rlMark=0;PA.rlF=0;PA.smokeT=0;
+PA.reset=()=>{PA.state='idle';PA.phase=0;PA.lastX=null;PA.air=false;PA.airT=0;PA.landT=0;PA.takeoffT=0;PA.hurtT=0;PA.mv=0;PA.kick=0;PA.kickR=0;PA.flK=0;PA.swingT=0;PA.swingDur=.15;PA.slT=0;PA.pumpT=0;PA.rlMark=0;PA.rlF=0;PA.smokeT=0;
  PA.healT=0;PA.swapT=0;Object.assign(PA.R,{lL:0,lR:0,liL:0,liR:0,tDy:0,tRot:0,hDy:0,hDx:0,sy:1,sx:1,death:0});FXP.clear();DEATHS.length=0;BLASTS.length=0;BURSTS.length=0;LTS.length=0};
 PA.takeoff=()=>{PA.takeoffT=.1;PA.takeoffs++;AU.play('jump');FXE.dust(P.x,gyAt(P.x),3,0,.8)};
 PA.landing=imp=>{const s=clampN((imp-180)/520,.15,1);PA.landT=.16+.08*s;PA.landS=s;PA.landings++;AU.play('land',{vol:.45+.55*s});
@@ -1734,7 +1734,7 @@ PA.step=(dt,gy)=>{
  if(PA.smokeT>0){PA.smokeT-=dt;PA.smokeE-=dt;if(PA.smokeE<=0&&P.wp&&!WP[P.wp].melee){PA.smokeE=.07;const m=muzzleWorld();FXE.smoke(m.x,m.y,1,3)}}
 };
 PA.deadTick=dt=>{PA.state='death';PA.R.death+=(1-PA.R.death)*Math.min(1,dt*7);PA.kick=0;PA.kickR=0;FXP.update(dt);for(let i=DEATHS.length-1;i>=0;i--){DEATHS[i].age+=dt;if(DEATHS[i].age>1.7)DEATHS.splice(i,1)}};
-PA.swingOff=()=>{if(PA.swingT<=0)return 0;const p=1-PA.swingT/.15;return(-1.1+2.1*ease3(p))};
+PA.swingOff=()=>{if(PA.swingT<=0||WP[P.wp]?.sheet)return 0;const p=1-PA.swingT/(PA.swingDur||.15);return(-1.1+2.1*ease3(p))};
 PA.reloadPose=()=>{const f=PA.rlF;if(P.rl<=0||f<=0)return{dy:0,dx:0,tilt:0};
  const dn=ease3(f/.18)-ease3((f-.8)/.17);const sh=(f>.2&&f<.75)?Math.sin(f*95)*.6:0;const rk=(f>.85&&f<.95)?-3*Math.sin((f-.85)/.1*Math.PI):0;
  return{dy:dn*9+sh,dx:rk,tilt:dn*.5}};
@@ -1786,6 +1786,29 @@ function drawShotgunRig(x,y,w,h,cos,rig=SHOTGUN_RIG){
  }
  cosmeticSprite(rig.pump,x-Math.round(st.pump*6*sc),y,w,h,false,1,cos);
  return true;
+}
+/* ---------- Katana animated swing spritesheet ----------
+   192x48 sheet (4 frames x 48x48) from Katana.zip. Frame durations match katana-spritesheet.json (110, 45, 80, 120 ms = 0.355s). */
+const KATANA_SHEET='assets/weapons/katana_sheet.png',KATANA_FW=48,KATANA_FH=48,KATANA_DURS=[.110,.045,.080,.120],KATANA_TOTAL=KATANA_DURS.reduce((a,b)=>a+b,0);
+function drawKatana(wx,wy,ww,wh,cos){
+ const sh=ART.get(KATANA_SHEET);
+ if(PA.swingT>0&&sh&&sh.complete&&sh.naturalWidth>=KATANA_FW*4){
+  const dur=PA.swingDur||KATANA_TOTAL,el=clampN(1-PA.swingT/dur,0,1)*KATANA_TOTAL;
+  let f=0,acc=0;for(let i=0;i<KATANA_DURS.length;i++){acc+=KATANA_DURS[i];if(el<acc){f=i;break}f=KATANA_DURS.length-1}
+  const ds=64;
+  g.save();g.imageSmoothingEnabled=false;
+  g.drawImage(sh,f*KATANA_FW,0,KATANA_FW,KATANA_FH,Math.round(wx-8),Math.round(-ds/2),ds,ds);
+  g.restore();return true;
+ }
+ const icon=WP.katana?.image;
+ if(!icon)return false;
+ const im=ART.get(icon);
+ if(!im||!im.complete||im.naturalWidth<=0)return false;
+ g.save();g.imageSmoothingEnabled=false;
+ g.translate(wx+4,0);g.rotate(0.45);
+ const sz=46;
+ cosmeticSprite(icon,-sz*0.18,-sz*0.82,sz,sz,false,1,cos);
+ g.restore();return true;
 }
 function pivotY(){return P.y+4-29*PA.R.sy+PA.R.tDy}
 function muzzleWorld(){
@@ -2228,10 +2251,11 @@ function drawPlayer(){
  if(skinImg){if(!sprite(skinImg,wx,-wh/2,ww,wh,false,1)&&!(wpath&&sprite(wpath,wx,-wh/2,ww,wh,false,1)))weaponFallback(w,wx,-wh/2)}
  else if(P.wp==='pistol'&&drawPistolRig(wx,-wh/2,ww,wh,weaponCos,skinRig)){}
  else if(P.wp==='shotgun'&&drawShotgunRig(wx,-wh/2,ww,wh,weaponCos,skinRig)){}
+ else if(P.wp==='katana'&&drawKatana(wx,-wh/2,ww,wh,weaponCos)){}
  else if(wpath&&!cosmeticSprite(wpath,wx,-wh/2,ww,wh,false,1,weaponCos))weaponFallback(w,wx,-wh/2);else if(!wpath)weaponFallback(w,wx,-wh/2);
  g.restore();
  if(P.flash>0&&PA.flK>0){const m=muzzleWorld();drawFlash(Math.round(m.x-cx),Math.round(m.y),P.aim,PA.flK,.06-P.flash)}
- if(PA.swingT>0&&w?.melee){const p=1-PA.swingT/.15,r=ww-2;for(let i=0;i<8;i++){const q=p-i*.07;if(q<0)break;const a=P.aim+dir*(-1.1+2.1*ease3(q));g.globalAlpha=.7*(1-i/8);px(sx+Math.cos(a)*r-1,pivotY()+Math.sin(a)*r-1,i<3?3:2,i<3?3:2,'#e8eef2')}g.globalAlpha=1}
+ if(PA.swingT>0&&w?.melee&&!w?.sheet){const p=1-PA.swingT/.15,r=ww-2;for(let i=0;i<8;i++){const q=p-i*.07;if(q<0)break;const a=P.aim+dir*(-1.1+2.1*ease3(q));g.globalAlpha=.7*(1-i/8);px(sx+Math.cos(a)*r-1,pivotY()+Math.sin(a)*r-1,i<3?3:2,i<3?3:2,'#e8eef2')}g.globalAlpha=1}
 }
 function drawProjectiles(){
  for(const b of B){

@@ -9,6 +9,7 @@ window.DEAD_HORIZON_DATA = Object.freeze({
     bat:{image:'assets/weapons/hires/bat.png',dims:[54,9],n:'Baseball Bat',cat:'melee',rarity:0,melee:1,dmg:38,rate:.58,range:62,reload:.1,weight:2,knock:360,passive:'heavy knockback',desc:'Heavy melee weapon with strong knockback.'},
     axe:{image:'assets/weapons/hires/axe.png',dims:[50,27],n:'Fire Axe',cat:'melee',rarity:1,melee:1,dmg:68,rate:.9,range:58,reload:.1,weight:3,knock:480,passive:'armor breaker',desc:'Slow but powerful melee weapon.'},
     machete:{image:'assets/weapons/machete.png',n:'Machete',cat:'melee',rarity:1,melee:1,dmg:45,rate:.48,range:58,reload:.1,weight:2,knock:300,desc:'Fast slashing melee weapon.'},
+    katana:{image:'assets/weapons/katana_icon.png',icon:'assets/weapons/katana_icon.png',sheet:'assets/weapons/katana_sheet.png',dims:[48,48],n:'Katana',cat:'melee',rarity:2,melee:1,dmg:58,rate:.36,range:74,reload:.1,weight:2,knock:260,crit:.15,passive:'wide slash',desc:'Razor-sharp blade with a sweeping crescent slash and fast attack speed.'},
     pistol:{image:'assets/weapons/pistol.png',icon:'assets/weapons/pistol_icon.png',n:'Pistol',cat:'pistol',rarity:0,dmg:16,rate:.28,mag:12,reload:1.1,spd:900,spread:.03,pel:1,life:.9,ammo:'ammo',desc:'Reliable starting sidearm.'},
     revolver:{image:'assets/weapons/revolver.png',n:'Revolver',cat:'pistol',rarity:1,dmg:38,rate:.65,mag:6,reload:1.45,spd:980,spread:.018,pel:1,life:1,ammo:'ammo',crit:.18,desc:'Slow, accurate and hard hitting.'},
     burst:{image:'assets/weapons/burst.png',n:'Burst Pistol',cat:'pistol',rarity:1,dmg:12,rate:.42,mag:15,reload:1.2,spd:920,spread:.05,pel:3,life:.9,ammo:'ammo',desc:'Three-round burst sidearm.'},
@@ -65,6 +66,7 @@ window.DEAD_HORIZON_DATA = Object.freeze({
     {out:'bat',n:1,cost:{wood:12,scrap:5},kind:'weapon'},
     {out:'axe',n:1,cost:{wood:8,metal:12,scrap:6},kind:'weapon'},
     {out:'machete',n:1,cost:{metal:10,part:2},kind:'weapon'},
+    {out:'katana',n:1,cost:{metal:16,part:5,chemicals:2},kind:'weapon'},
     {out:'revolver',n:1,cost:{metal:12,part:3},kind:'weapon'},
     {out:'burst',n:1,cost:{metal:10,electronics:2,part:3},kind:'weapon'},
     {out:'heavy',n:1,cost:{metal:14,part:4},kind:'weapon'},
@@ -186,5 +188,5 @@ window.DEAD_HORIZON_DATA = Object.freeze({
     ['M','MUTE','Toggle all sound on / off.']
   ],
   hotbarLimit: 6,
-  startingWeapons: ['knife','pistol']
+  startingWeapons: ['knife','pistol','katana']
 });
