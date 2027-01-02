@@ -2230,7 +2230,17 @@ function drawPlayer(){
  const cs=COS_SHEET[charCos];let FSHEET=cs?getCosmeticAsset(cs.sheet,charCos):null,FS=cs?cs.frame:48;
  if(!FSHEET){FSHEET=getCosmeticAsset(FARMER_SHEET,cs?null:charCos);FS=48}        // own sheet not loaded yet -> plain Survivor sheet
  const FR=FSHEET?farmerFrame(dir,cs&&FS===cs.frame?(cs.runRate||1):1):-1;P._fr=FR;
- if(FSHEET&&FR>=0){
+ if(charCos==='char_survivor'){
+  const airborne=['jump_start','jump_up','jump_apex','fall','land'].includes(PA.state);
+  const path=airborne?'assets/characters/survivor/survivor-jump-sheet.png':'assets/characters/survivor/survivor-walk-sheet.png';
+  const sheet=ART.get(path);
+  if(sheet&&sheet.complete&&sheet.naturalWidth>0){
+   let frame=0;
+   if(airborne){frame=PA.state==='jump_start'?0:PA.state==='jump_up'?1:PA.state==='jump_apex'?3:PA.state==='fall'?4:5}
+   else if(PA.state==='run')frame=((Math.floor(PA.phase*8)%8)+8)%8;
+   g.save();if(dir<0)g.scale(-1,1);g.drawImage(sheet,frame*48,0,48,48,-30,-61.25,60,60);g.restore();
+  }else if(im){g.drawImage(im,0,0,48,48,-30,-61.25,60,60)}else playerFallback(0,0,dir<0);
+ }else if(FSHEET&&FR>=0){
   // sprite sheet: square frames (48px Survivor / 96px Wizard), row 0 = facing right, row 1 = facing left; always drawn into the same 60x60 box so feet land on the ground line
   g.drawImage(FSHEET,FR*FS,dir<0?FS:0,FS,FS,-30,-61.25,60,60);
  }else if(im){
